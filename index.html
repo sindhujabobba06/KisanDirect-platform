@@ -1,0 +1,2315 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>KisanDirect — Direct Farm-to-Market Portal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Noto+Sans+Telugu:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet" />
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'Noto Sans Telugu', 'Noto Sans Devanagari', 'system-ui', 'sans-serif'] },
+                    colors: {
+                        forest: {
+                            50: '#eef6f1',
+                            100: '#d5e9dc',
+                            200: '#add3bc',
+                            300: '#7ab694',
+                            400: '#49936b',
+                            500: '#2b764f',
+                            600: '#1f5e3e',
+                            700: '#184b32',
+                            800: '#143d28',
+                            900: '#0f2f1f',
+                        },
+                        harvest: {
+                            50: '#fffbeb',
+                            100: '#fef3c7',
+                            200: '#fde68a',
+                            300: '#fcd34d',
+                            400: '#fbbf24',
+                            500: '#f59e0b',
+                            600: '#d97706',
+                            700: '#b45309',
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        html,
+        body {
+            font-family: 'Inter', 'Noto Sans Telugu', 'Noto Sans Devanagari', system-ui, sans-serif;
+            background-color: #f6f7f4;
+            color: #1a241f;
+            scroll-behavior: smooth;
+        }
+
+        .glass-nav {
+            background: rgba(20, 61, 40, 0.96);
+            backdrop-filter: blur(10px);
+        }
+
+        .card-hover {
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+        }
+
+        .card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px -8px rgba(20, 61, 40, 0.12);
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #edf1ed;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #b7c9be;
+            border-radius: 999px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #7ab694;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-fade-in {
+            animation: fadeInUp 0.28s ease-out forwards;
+        }
+
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+
+<body class="min-h-screen flex flex-col">
+
+    <!-- Top Navigation Bar -->
+    <header class="glass-nav text-white sticky top-0 z-40 shadow-md border-b border-forest-700/60">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 gap-3">
+                <!-- Brand Logo -->
+                <div class="flex items-center gap-2.5 cursor-pointer" onclick="switchTab('marketplace')">
+                    <div
+                        class="w-10 h-10 rounded-xl bg-gradient-to-br from-harvest-400 to-harvest-600 flex items-center justify-center shadow-sm shrink-0">
+                        <svg class="w-6 h-6 text-forest-900" fill="none" stroke="currentColor" stroke-width="2.2"
+                            viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M12 21V11m0 0C12 7 9 4 4 4c0 5 3 8 8 7zm0 0c0-4 3-7 8-7 0 5-3 8-8 7z" />
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="font-extrabold text-lg leading-tight tracking-tight flex items-center gap-1.5">
+                            <span data-i18n="brandName">KisanDirect</span>
+                        </div>
+                        <p class="text-[11px] text-forest-200 leading-none hidden sm:block" data-i18n="brandSub">
+                            Zero-Middleman Farm Portal • Telangana & AP</p>
+                    </div>
+                </div>
+
+                <!-- Role Switcher + Language Switcher (Desktop) -->
+                <div class="hidden md:flex items-center gap-2">
+                    <div class="flex items-center bg-forest-900/70 p-1 rounded-xl border border-forest-700">
+                        <span class="text-[11px] font-medium text-forest-200 px-2.5" data-i18n="viewAs">View as:</span>
+                        <button data-role="buyer" onclick="setRole('buyer')"
+                            class="role-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">
+                            🛒 <span data-i18n="roleBuyer">Bulk Buyer / Consumer</span>
+                        </button>
+                        <button data-role="farmer" onclick="setRole('farmer')"
+                            class="role-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">
+                            🌾 <span data-i18n="roleFarmer">Farmer</span>
+                        </button>
+                        <button data-role="storage" onclick="setRole('storage')"
+                            class="role-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">
+                            ❄️ <span data-i18n="roleStorage">Cold-Storage Operator</span>
+                        </button>
+                    </div>
+
+                    <!-- Language Switcher Pill -->
+                    <div class="flex items-center bg-forest-900/80 p-1 rounded-xl border border-forest-600/80"
+                        role="group" aria-label="Language Switcher">
+                        <button data-lang="en" onclick="setLang('en')"
+                            class="lang-btn px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all">EN</button>
+                        <button data-lang="te" onclick="setLang('te')"
+                            class="lang-btn px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all">తెలుగు</button>
+                        <button data-lang="hi" onclick="setLang('hi')"
+                            class="lang-btn px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all">हिन्दी</button>
+                    </div>
+                </div>
+
+                <!-- Right Quick Actions -->
+                <div class="flex items-center gap-2">
+                    <button onclick="switchTab('orders')"
+                        class="relative p-2 rounded-xl bg-forest-700/70 hover:bg-forest-600 transition text-sm flex items-center gap-1.5"
+                        title="Orders & Bookings">
+                        <svg class="w-4 h-4 text-harvest-300" fill="none" stroke="currentColor" stroke-width="2"
+                            viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                        </svg>
+                        <span class="hidden sm:inline text-xs font-semibold" data-i18n="navTracker">Tracker</span>
+                        <span id="nav-orders-count"
+                            class="bg-harvest-500 text-forest-900 text-[10px] font-bold px-1.5 py-0.5 rounded-full">0</span>
+                    </button>
+                    <button onclick="switchTab('farmer')"
+                        class="hidden sm:inline-flex items-center gap-1.5 bg-harvest-500 hover:bg-harvest-400 text-forest-900 font-bold text-xs px-3.5 py-2 rounded-xl shadow-sm transition">
+                        <span data-i18n="btnListHarvest">+ List Harvest</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Mobile Role & Language Switcher -->
+            <div class="md:hidden pb-2.5 flex items-center justify-between gap-2 overflow-x-auto no-scrollbar">
+                <div class="flex items-center gap-1.5">
+                    <button data-role="buyer" onclick="setRole('buyer')"
+                        class="role-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">
+                        🛒 <span data-i18n="roleBuyerShort">Buyer</span>
+                    </button>
+                    <button data-role="farmer" onclick="setRole('farmer')"
+                        class="role-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">
+                        🌾 <span data-i18n="roleFarmer">Farmer</span>
+                    </button>
+                    <button data-role="storage" onclick="setRole('storage')"
+                        class="role-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">
+                        ❄️ <span data-i18n="roleStorageShort">Storage</span>
+                    </button>
+                </div>
+                <div class="flex items-center bg-forest-900/80 p-0.5 rounded-lg border border-forest-600/80 shrink-0">
+                    <button data-lang="en" onclick="setLang('en')"
+                        class="lang-btn px-2 py-1 rounded text-[11px] font-bold transition-all">EN</button>
+                    <button data-lang="te" onclick="setLang('te')"
+                        class="lang-btn px-2 py-1 rounded text-[11px] font-bold transition-all">తె</button>
+                    <button data-lang="hi" onclick="setLang('hi')"
+                        class="lang-btn px-2 py-1 rounded text-[11px] font-bold transition-all">हि</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Primary Tab Navigation -->
+        <div class="bg-white text-forest-900 border-b border-gray-200/90 shadow-sm">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <nav class="flex items-center gap-1 overflow-x-auto no-scrollbar py-1.5" aria-label="Main Tabs">
+                    <button data-tab="marketplace" onclick="switchTab('marketplace')"
+                        class="tab-btn whitespace-nowrap px-4 py-2 rounded-xl text-sm font-semibold flex items-center gap-2 transition-all">
+                        <span>🛍️</span> <span data-i18n="tabMarketplace">Live Marketplace</span>
+                    </button>
+                    <button data-tab="storage" onclick="switchTab('storage')"
+                        class="tab-btn whitespace-nowrap px-4 py-2 rounded-xl text-sm font-semibold flex items-center gap-2 transition-all">
+                        <span>❄️</span> <span data-i18n="tabStorage">Cold-Storage Hub</span>
+                    </button>
+                    <button data-tab="transport" onclick="switchTab('transport')"
+                        class="tab-btn whitespace-nowrap px-4 py-2 rounded-xl text-sm font-semibold flex items-center gap-2 transition-all">
+                        <span>🚚</span> <span data-i18n="tabTransport">Transport</span>
+                    </button>
+                    <button data-tab="farmer" onclick="switchTab('farmer')"
+                        class="tab-btn whitespace-nowrap px-4 py-2 rounded-xl text-sm font-semibold flex items-center gap-2 transition-all">
+                        <span>🌾</span> <span data-i18n="tabFarmer">Farmer Portal / Sell</span>
+                    </button>
+                    <button data-tab="orders" onclick="switchTab('orders')"
+                        class="tab-btn whitespace-nowrap px-4 py-2 rounded-xl text-sm font-semibold flex items-center gap-2 transition-all">
+                        <span>📦</span> <span data-i18n="tabOrders">Orders & Bookings</span>
+                    </button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+        <!-- Role Context Banner + Summary KPIs -->
+        <section class="space-y-4">
+            <div id="role-banner"
+                class="rounded-2xl bg-gradient-to-r from-forest-800 via-forest-700 to-forest-800 text-white p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm border border-forest-700">
+                <!-- Populated by JS -->
+            </div>
+
+            <!-- KPI Summary Cards (5 cards on desktop) -->
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4" id="kpi-grid">
+                <!-- Populated by JS -->
+            </div>
+        </section>
+
+        <!-- TAB 1: LIVE MARKETPLACE -->
+        <section id="tab-marketplace" class="tab-panel space-y-5 animate-fade-in">
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-200/80 space-y-3.5">
+                <div class="flex flex-col md:flex-row gap-3">
+                    <div class="relative flex-1">
+                        <svg class="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none"
+                            stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+                        </svg>
+                        <input id="market-search" type="text"
+                            placeholder="Search crops (e.g., Guntur Chilli, Sona Masoori, Turmeric), farmer, or district..."
+                            class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-gray-200 bg-gray-50/70 focus:bg-white focus:border-forest-500 focus:ring-2 focus:ring-forest-100 outline-none text-sm transition" />
+                    </div>
+                    <select id="market-location"
+                        class="px-3.5 py-2.5 rounded-xl border border-gray-200 bg-gray-50/70 focus:bg-white focus:border-forest-500 outline-none text-sm font-medium text-gray-700">
+                        <option value="All">📍 All Districts</option>
+                        <option value="Warangal">Warangal</option>
+                        <option value="Karimnagar">Karimnagar</option>
+                        <option value="Khammam">Khammam</option>
+                        <option value="Nizamabad">Nizamabad</option>
+                        <option value="Guntur">Guntur</option>
+                    </select>
+                    <select id="market-sort"
+                        class="px-3.5 py-2.5 rounded-xl border border-gray-200 bg-gray-50/70 focus:bg-white focus:border-forest-500 outline-none text-sm font-medium text-gray-700">
+                        <option value="savings">Sort: Highest Savings %</option>
+                        <option value="price-low">Sort: Price (Low → High)</option>
+                        <option value="price-high">Sort: Price (High → Low)</option>
+                        <option value="fresh">Sort: Freshest Harvest</option>
+                        <option value="qty">Sort: Largest Lot Size</option>
+                    </select>
+                </div>
+                <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5" id="category-chips"></div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+                <p class="text-sm text-gray-600"><span id="market-count" class="font-bold text-forest-800">0</span>
+                    verified direct farm lots available</p>
+                <label
+                    class="inline-flex items-center gap-2 text-xs font-semibold text-forest-800 bg-forest-50 px-3 py-1.5 rounded-full border border-forest-200 cursor-pointer select-none">
+                    <input id="market-organic-only" type="checkbox" class="accent-forest-600 w-3.5 h-3.5 rounded" />
+                    <span>🌿 Organic Only</span>
+                </label>
+            </div>
+
+            <div id="listings-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5"></div>
+        </section>
+
+        <!-- TAB 2: COLD-STORAGE HUB -->
+        <section id="tab-storage" class="tab-panel hidden space-y-5 animate-fade-in">
+            <div
+                class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-gray-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-lg sm:text-xl font-bold text-forest-900">Regional Cold-Storage & Preservation Hub
+                    </h2>
+                    <p class="text-sm text-gray-600 mt-0.5">Reserve temperature-controlled chambers directly to reduce
+                        post-harvest spoilage and sell when prices peak.</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <select id="storage-temp-filter"
+                        class="px-3.5 py-2 rounded-xl border border-gray-200 bg-gray-50 text-sm font-medium text-gray-700 outline-none focus:border-forest-500">
+                        <option value="All">All Temp Zones</option>
+                        <option value="2°C–4°C">2°C–4°C (Chilled Veg/Fruit)</option>
+                        <option value="10°C–14°C">10°C–14°C (Spices & Dry)</option>
+                        <option value="-18°C">-18°C (Deep Freeze)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="facilities-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5"></div>
+        </section>
+
+        <!-- TAB 3: TRANSPORT & MINI-TRUCK BOOKING -->
+        <section id="tab-transport" class="tab-panel hidden space-y-5 animate-fade-in">
+            <!-- Header & Filters -->
+            <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-gray-200/80 space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-lg sm:text-xl font-bold text-forest-900 flex items-center gap-2">
+                            <span>🚚</span> Farm Logistics & Mini-Truck Dispatch
+                        </h2>
+                        <p class="text-sm text-gray-600 mt-0.5">Schedule direct farm-to-buyer or farm-to-cold-storage
+                            pickups with transparent per-km pricing.</p>
+                    </div>
+                    <label
+                        class="inline-flex items-center gap-2 text-xs font-semibold text-emerald-800 bg-emerald-50 px-3.5 py-2 rounded-full border border-emerald-200 cursor-pointer select-none self-start sm:self-auto">
+                        <input id="transport-available-only" type="checkbox"
+                            class="accent-emerald-600 w-3.5 h-3.5 rounded" />
+                        <span>🟢 Available Now</span>
+                    </label>
+                </div>
+
+                <div class="flex flex-col md:flex-row gap-3">
+                    <div class="flex items-center gap-2 overflow-x-auto no-scrollbar" id="vehicle-type-chips"></div>
+                    <select id="transport-district-filter"
+                        class="md:ml-auto px-3.5 py-2 rounded-xl border border-gray-200 bg-gray-50 text-sm font-medium text-gray-700 outline-none focus:border-forest-500">
+                        <option value="All">📍 All Hub Districts</option>
+                        <option value="Warangal">Warangal</option>
+                        <option value="Karimnagar">Karimnagar</option>
+                        <option value="Khammam">Khammam</option>
+                        <option value="Nizamabad">Nizamabad</option>
+                        <option value="Guntur">Guntur</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+                <!-- Fleet Directory Grid (2 cols on desktop) -->
+                <div class="lg:col-span-2 space-y-3">
+                    <div class="flex items-center justify-between px-1">
+                        <p class="text-sm text-gray-600"><span id="fleet-count"
+                                class="font-bold text-forest-800">0</span> verified farm-logistics vehicles</p>
+                        <span class="text-[11px] font-semibold text-gray-500">GPS-tracked • Instant fare estimate</span>
+                    </div>
+                    <div id="fleet-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+                </div>
+
+                <!-- Active Route Snapshot / Dispatch Board -->
+                <aside class="space-y-4">
+                    <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-gray-200/80 space-y-3.5">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h3 class="font-bold text-sm text-forest-900">Active Route Dispatch Board</h3>
+                                <p class="text-[11px] text-gray-500">Today's scheduled farm pickups</p>
+                            </div>
+                            <span
+                                class="text-[10px] font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">Live</span>
+                        </div>
+                        <div id="dispatch-board" class="space-y-3">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+                </aside>
+            </div>
+        </section>
+
+        <!-- TAB 4: FARMER PORTAL / SELL PRODUCE -->
+        <section id="tab-farmer" class="tab-panel hidden space-y-5 animate-fade-in">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+                <!-- Left: List New Harvest Batch Form -->
+                <div class="lg:col-span-2 bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-gray-200/80">
+                    <div class="flex items-center gap-2.5 mb-5">
+                        <div
+                            class="w-10 h-10 rounded-xl bg-forest-100 text-forest-700 flex items-center justify-center text-lg">
+                            🌾</div>
+                        <div>
+                            <h2 class="text-lg font-bold text-forest-900">List a New Harvest Batch</h2>
+                            <p class="text-xs text-gray-500">Publish directly to bulk buyers & consumers with zero
+                                commission.</p>
+                        </div>
+                    </div>
+
+                    <form id="farmer-listing-form" class="space-y-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-700 mb-1">Crop / Produce Name
+                                    *</label>
+                                <input required id="f-crop" type="text" placeholder="e.g., Warangal Teja Chilli"
+                                    class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 bg-gray-50 focus:bg-white focus:border-forest-500 outline-none text-sm" />
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-700 mb-1">Category *</label>
+                                <select required id="f-category"
+                                    class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 bg-gray-50 focus:bg-white focus:border-forest-500 outline-none text-sm">
+                                    <option value="Spices">Spices</option>
+                                    <option value="Grains">Grains</option>
+                                    <option value="Vegetables">Vegetables</option>
+                                    <option value="Fruits">Fruits</option>
+                                    <option value="Cotton/Cash Crops">Cotton/Cash Crops</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-700 mb-1">Farmer / FPO Name
+                                    *</label>
+                                <input required id="f-farmer" type="text" placeholder="e.g., Ramesh Reddy (FPO)"
+                                    value="Ramesh Reddy"
+                                    class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 bg-gray-50 focus:bg-white focus:border-forest-500 outline-none text-sm" />
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-700 mb-1">Location / District
+                                    *</label>
+                                <select required id="f-location"
+                                    class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 bg-gray-50 focus:bg-white focus:border-forest-500 outline-none text-sm">
+                                    <option value="Warangal">Warangal</option>
+                                    <option value="Karimnagar">Karimnagar</option>
+                                    <option value="Khammam">Khammam</option>
+                                    <option value="Nizamabad">Nizamabad</option>
+                                    <option value="Guntur">Guntur</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-700 mb-1">Quantity Available (kg)
+                                    *</label>
+                                <input required id="f-qty" type="number" min="10" step="10" placeholder="e.g., 1200"
+                                    class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 bg-gray-50 focus:bg-white focus:border-forest-500 outline-none text-sm" />
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-700 mb-1">Direct Farm Price (₹/kg)
+                                    *</label>
+                                <input required id="f-price" type="number" min="1" step="0.5" placeholder="e.g., 145"
+                                    class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 bg-gray-50 focus:bg-white focus:border-forest-500 outline-none text-sm" />
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-700 mb-1">Typical Mandi/Retail Price
+                                    (₹/kg) *</label>
+                                <input required id="f-mandi-price" type="number" min="1" step="0.5"
+                                    placeholder="e.g., 195"
+                                    class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 bg-gray-50 focus:bg-white focus:border-forest-500 outline-none text-sm" />
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-700 mb-1">Harvest Date *</label>
+                                <input required id="f-date" type="date"
+                                    class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 bg-gray-50 focus:bg-white focus:border-forest-500 outline-none text-sm" />
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-700 mb-1">Quality Grade</label>
+                                <select id="f-grade"
+                                    class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 bg-gray-50 focus:bg-white focus:border-forest-500 outline-none text-sm">
+                                    <option value="Grade A+">Grade A+ (Export Quality)</option>
+                                    <option value="Grade A" selected>Grade A (Premium)</option>
+                                    <option value="Grade B">Grade B (Standard)</option>
+                                </select>
+                            </div>
+                            <div class="flex items-center pt-5">
+                                <label
+                                    class="inline-flex items-center gap-2 text-sm font-medium text-forest-800 cursor-pointer">
+                                    <input id="f-organic" type="checkbox" class="accent-forest-600 w-4 h-4 rounded" />
+                                    <span>Certified Organic / Natural Farming</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="p-3.5 rounded-xl bg-blue-50/70 border border-blue-200/80 space-y-2">
+                            <label
+                                class="inline-flex items-center gap-2 text-sm font-semibold text-blue-900 cursor-pointer">
+                                <input id="f-cold-book" type="checkbox" class="accent-blue-600 w-4 h-4 rounded" />
+                                <span>❄️ Pre-book local cold-storage space for this batch</span>
+                            </label>
+                            <div id="f-cold-options" class="hidden pt-2 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <select id="f-cold-facility"
+                                    class="w-full px-3 py-2 rounded-lg border border-blue-200 bg-white text-xs font-medium text-gray-700"></select>
+                                <input id="f-cold-days" type="number" min="1" max="180" value="15"
+                                    placeholder="Duration (days)"
+                                    class="w-full px-3 py-2 rounded-lg border border-blue-200 bg-white text-xs font-medium text-gray-700" />
+                            </div>
+                        </div>
+
+                        <div class="pt-2 flex flex-wrap items-center justify-between gap-3">
+                            <p class="text-xs text-gray-500">By publishing, your lot appears instantly in the Live
+                                Marketplace.</p>
+                            <button type="submit"
+                                class="px-6 py-2.5 rounded-xl bg-forest-800 hover:bg-forest-700 text-white font-bold text-sm shadow-sm transition flex items-center gap-2">
+                                <span>Publish Harvest Lot</span>
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"
+                                    viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                                </svg>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Right: Farmer Dashboard & Incoming Offers -->
+                <div class="space-y-4">
+                    <div class="bg-gradient-to-br from-forest-800 to-forest-900 text-white rounded-2xl p-5 shadow-sm">
+                        <p class="text-xs uppercase tracking-wider text-harvest-300 font-semibold">Middleman Savings
+                            Earned</p>
+                        <div id="farmer-earnings-val" class="text-3xl font-extrabold mt-1">₹48,500</div>
+                        <p class="text-xs text-forest-200 mt-1">Extra revenue retained across your last 4 direct sales
+                            this season.</p>
+                        <div class="grid grid-cols-2 gap-3 mt-4 pt-4 border-t border-forest-700">
+                            <div>
+                                <p class="text-[11px] text-forest-300">Active Lots</p>
+                                <p id="farmer-active-lots" class="text-lg font-bold">0</p>
+                            </div>
+                            <div>
+                                <p class="text-[11px] text-forest-300">Pending Offers</p>
+                                <p id="farmer-pending-offers" class="text-lg font-bold">0</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-200/80 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h3 class="font-bold text-sm text-forest-900">Incoming Buyer Offers</h3>
+                            <span
+                                class="text-[11px] font-semibold bg-harvest-100 text-harvest-700 px-2 py-0.5 rounded-full">Live</span>
+                        </div>
+                        <div id="farmer-offers-list" class="space-y-2.5"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 5: ORDERS & BOOKINGS TRACKER -->
+        <section id="tab-orders" class="tab-panel hidden space-y-4 animate-fade-in">
+            <div
+                class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-gray-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-lg sm:text-xl font-bold text-forest-900">Orders, Bids, Cold-Storage & Transport</h2>
+                    <p class="text-sm text-gray-600">Track direct farm purchases, cold-chain reservations, and scheduled
+                        mini-truck pickups.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="filterOrders('All')"
+                        class="order-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-forest-800 text-white">All</button>
+                    <button onclick="filterOrders('Produce')"
+                        class="order-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-gray-100 text-gray-700 hover:bg-gray-200">Produce
+                        Orders</button>
+                    <button onclick="filterOrders('Storage')"
+                        class="order-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-gray-100 text-gray-700 hover:bg-gray-200">Cold
+                        Storage</button>
+                    <button onclick="filterOrders('Transport')"
+                        class="order-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-gray-100 text-gray-700 hover:bg-gray-200">Transport</button>
+                </div>
+            </div>
+
+            <div id="orders-list" class="space-y-3"></div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-gray-200 mt-10">
+        <div
+            class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-gray-500">
+            <div class="flex items-center gap-2">
+                <span class="font-bold text-forest-800">KisanDirect</span>
+                <span>• Empowering local farmers across Warangal, Karimnagar, Khammam, Nizamabad & Guntur.</span>
+            </div>
+            <div>Demo Portal • Client-side state persisted locally</div>
+        </div>
+    </footer>
+
+    <!-- ORDER / RESERVE / MAKE OFFER MODAL -->
+    <div id="order-modal"
+        class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden animate-fade-in">
+            <div class="bg-forest-800 text-white px-5 py-4 flex items-center justify-between">
+                <div>
+                    <h3 id="modal-crop-title" class="font-bold text-base">Order Produce</h3>
+                    <p id="modal-crop-sub" class="text-xs text-forest-200"></p>
+                </div>
+                <button onclick="closeModal('order-modal')"
+                    class="p-1.5 rounded-lg hover:bg-forest-700 text-forest-100">✕</button>
+            </div>
+            <form id="order-form" class="p-5 space-y-4">
+                <input type="hidden" id="m-listing-id" />
+                <div class="grid grid-cols-2 gap-2 bg-gray-100 p-1 rounded-xl">
+                    <button type="button" id="mode-buy" onclick="setOrderMode('buy')"
+                        class="py-2 rounded-lg text-xs font-bold bg-white shadow-sm text-forest-900">Direct Buy /
+                        Reserve</button>
+                    <button type="button" id="mode-offer" onclick="setOrderMode('offer')"
+                        class="py-2 rounded-lg text-xs font-bold text-gray-600">Make Bulk Offer</button>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 mb-1">Quantity (kg)</label>
+                        <input id="m-qty" type="number" min="10" step="10" required
+                            class="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm font-semibold outline-none focus:border-forest-500" />
+                        <p id="m-qty-max" class="text-[11px] text-gray-500 mt-1"></p>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 mb-1">Price (₹/kg)</label>
+                        <input id="m-price" type="number" min="1" step="0.5" required readonly
+                            class="w-full px-3 py-2 rounded-xl border border-gray-200 bg-gray-50 text-sm font-semibold outline-none focus:border-forest-500" />
+                        <p id="m-mandi-ref" class="text-[11px] text-emerald-700 mt-1"></p>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-gray-700 mb-1">Your Name / Business</label>
+                    <input id="m-buyer" type="text" required value="Deccan Fresh Mart"
+                        class="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm outline-none focus:border-forest-500" />
+                </div>
+
+                <div class="rounded-xl bg-forest-50 border border-forest-200/80 p-3.5 space-y-1.5 text-sm">
+                    <div class="flex justify-between text-gray-600">
+                        <span>Subtotal</span>
+                        <span id="m-subtotal" class="font-semibold text-forest-900">₹0</span>
+                    </div>
+                    <div class="flex justify-between text-gray-600">
+                        <span>Typical Mandi / Middleman Cost</span>
+                        <span id="m-mandi-total" class="line-through text-gray-400">₹0</span>
+                    </div>
+                    <div class="flex justify-between pt-1.5 border-t border-forest-200 font-bold text-emerald-800">
+                        <span>You Save Directly</span>
+                        <span id="m-savings">₹0 (0%)</span>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                    <label id="m-auto-transport-wrap"
+                        class="inline-flex items-center gap-1.5 text-xs font-semibold text-forest-800 cursor-pointer">
+                        <input id="m-auto-transport" type="checkbox" class="accent-forest-600 w-3.5 h-3.5 rounded" />
+                        <span>🚚 Schedule transport next</span>
+                    </label>
+                    <div class="flex items-center gap-2 ml-auto">
+                        <button type="button" onclick="closeModal('order-modal')"
+                            class="px-4 py-2 rounded-xl text-sm font-semibold text-gray-600 hover:bg-gray-100">Cancel</button>
+                        <button type="submit" id="m-submit-btn"
+                            class="px-5 py-2.5 rounded-xl bg-harvest-500 hover:bg-harvest-400 text-forest-900 font-bold text-sm shadow-sm">Confirm
+                            Direct Order</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- BOOK COLD-STORAGE MODAL -->
+    <div id="storage-modal"
+        class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden animate-fade-in">
+            <div class="bg-forest-800 text-white px-5 py-4 flex items-center justify-between">
+                <div>
+                    <h3 id="s-modal-title" class="font-bold text-base">Book Cold-Storage Space</h3>
+                    <p id="s-modal-sub" class="text-xs text-forest-200"></p>
+                </div>
+                <button onclick="closeModal('storage-modal')"
+                    class="p-1.5 rounded-lg hover:bg-forest-700 text-forest-100">✕</button>
+            </div>
+            <form id="storage-form" class="p-5 space-y-4">
+                <input type="hidden" id="s-facility-id" />
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 mb-1">Capacity Needed (MT)</label>
+                        <input id="s-mt" type="number" min="1" step="1" value="5" required
+                            class="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm font-semibold outline-none focus:border-forest-500" />
+                        <p id="s-mt-avail" class="text-[11px] text-gray-500 mt-1"></p>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 mb-1">Duration (Months)</label>
+                        <input id="s-months" type="number" min="1" max="12" value="1" required
+                            class="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm font-semibold outline-none focus:border-forest-500" />
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 mb-1">Temperature Zone</label>
+                        <select id="s-zone"
+                            class="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm font-medium outline-none focus:border-forest-500"></select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 mb-1">Crop to Store</label>
+                        <input id="s-crop" type="text" required placeholder="e.g., Red Chilli"
+                            class="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm outline-none focus:border-forest-500" />
+                    </div>
+                </div>
+
+                <div
+                    class="rounded-xl bg-blue-50 border border-blue-200 p-3.5 flex items-center justify-between text-sm">
+                    <div>
+                        <p class="text-xs text-blue-700 font-medium">Estimated Storage Fee</p>
+                        <p id="s-rate-desc" class="text-[11px] text-blue-600/80"></p>
+                    </div>
+                    <div id="s-total-cost" class="text-xl font-extrabold text-blue-900">₹0</div>
+                </div>
+
+                <div class="flex items-center justify-end gap-2">
+                    <button type="button" onclick="closeModal('storage-modal')"
+                        class="px-4 py-2 rounded-xl text-sm font-semibold text-gray-600 hover:bg-gray-100">Cancel</button>
+                    <button type="submit"
+                        class="px-5 py-2.5 rounded-xl bg-forest-800 hover:bg-forest-700 text-white font-bold text-sm shadow-sm">Reserve
+                        Chamber</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- SCHEDULE PICKUP / BOOK VEHICLE MODAL -->
+    <div id="transport-modal"
+        class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-xs p-4">
+        <div
+            class="bg-white rounded-2xl max-w-xl w-full shadow-2xl overflow-hidden animate-fade-in max-h-[92vh] flex flex-col">
+            <div class="bg-forest-800 text-white px-5 py-4 flex items-center justify-between shrink-0">
+                <div>
+                    <h3 id="t-modal-title" class="font-bold text-base">Schedule Pickup / Book Vehicle</h3>
+                    <p id="t-modal-sub" class="text-xs text-forest-200"></p>
+                </div>
+                <button onclick="closeModal('transport-modal')"
+                    class="p-1.5 rounded-lg hover:bg-forest-700 text-forest-100">✕</button>
+            </div>
+
+            <form id="transport-form" class="p-5 space-y-4 overflow-y-auto">
+                <input type="hidden" id="t-vehicle-id" />
+
+                <!-- Trip Type Toggle -->
+                <div class="grid grid-cols-2 gap-2 bg-gray-100 p-1 rounded-xl">
+                    <button type="button" id="trip-buyer-btn" onclick="setTripType('Farm-to-Buyer')"
+                        class="py-2 rounded-lg text-xs font-bold bg-white shadow-sm text-forest-900">
+                        🛒 Farm-to-Buyer
+                    </button>
+                    <button type="button" id="trip-storage-btn" onclick="setTripType('Farm-to-Cold-Storage')"
+                        class="py-2 rounded-lg text-xs font-bold text-gray-600">
+                        ❄️ Farm-to-Cold-Storage
+                    </button>
+                </div>
+
+                <!-- Pickup Location -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 mb-1">Pickup District *</label>
+                        <select id="t-pickup-district"
+                            class="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm font-medium outline-none focus:border-forest-500">
+                            <option value="Warangal">Warangal</option>
+                            <option value="Karimnagar">Karimnagar</option>
+                            <option value="Khammam">Khammam</option>
+                            <option value="Nizamabad">Nizamabad</option>
+                            <option value="Guntur">Guntur</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 mb-1">Village / Farm Name *</label>
+                        <input id="t-pickup-village" type="text" required placeholder="e.g., Wardhannapet Farm #4"
+                            value="Enumamula Farm Gate"
+                            class="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm outline-none focus:border-forest-500" />
+                    </div>
+                </div>
+
+                <!-- Drop-off Destination -->
+                <div id="t-dropoff-storage-wrap" class="hidden space-y-2">
+                    <label class="block text-xs font-semibold text-gray-700">Destination Cold-Storage Hub *</label>
+                    <select id="t-dropoff-facility"
+                        class="w-full px-3 py-2 rounded-xl border border-blue-200 bg-blue-50/40 text-sm font-medium outline-none focus:border-blue-500"></select>
+                </div>
+
+                <div id="t-dropoff-buyer-wrap" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 mb-1">Drop-off District *</label>
+                        <select id="t-dropoff-district"
+                            class="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm font-medium outline-none focus:border-forest-500">
+                            <option value="Warangal">Warangal</option>
+                            <option value="Karimnagar">Karimnagar</option>
+                            <option value="Khammam">Khammam</option>
+                            <option value="Nizamabad">Nizamabad</option>
+                            <option value="Guntur">Guntur</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 mb-1">Buyer Address / Market *</label>
+                        <input id="t-dropoff-address" type="text" placeholder="e.g., Deccan Fresh Mart Yard"
+                            value="Regional Wholesale Yard"
+                            class="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm outline-none focus:border-forest-500" />
+                    </div>
+                </div>
+
+                <!-- Date & Time Slot -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 mb-1">Pickup Date *</label>
+                        <input id="t-date" type="date" required
+                            class="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm outline-none focus:border-forest-500" />
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 mb-1">Time Slot *</label>
+                        <select id="t-slot"
+                            class="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm font-medium outline-none focus:border-forest-500">
+                            <option value="Early Morning (5:00–8:00 AM)">Early Morning (5:00–8:00 AM)</option>
+                            <option value="Morning (8:00–12:00 PM)" selected>Morning (8:00–12:00 PM)</option>
+                            <option value="Afternoon (1:00–5:00 PM)">Afternoon (1:00–5:00 PM)</option>
+                            <option value="Evening (5:00–9:00 PM)">Evening (5:00–9:00 PM)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Cargo & Weight -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 mb-1">Cargo Type *</label>
+                        <input id="t-cargo" type="text" required placeholder="e.g., Chilli, Turmeric, Tomatoes"
+                            value="Teja Red Chilli"
+                            class="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm outline-none focus:border-forest-500" />
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 mb-1">Cargo Weight (kg) *</label>
+                        <input id="t-weight" type="number" min="50" step="50" value="600" required
+                            class="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm font-semibold outline-none focus:border-forest-500" />
+                        <p id="t-payload-note" class="text-[11px] text-gray-500 mt-1"></p>
+                    </div>
+                </div>
+
+                <!-- Payload Warning -->
+                <div id="t-payload-warning"
+                    class="hidden rounded-xl bg-amber-50 border border-amber-300 text-amber-900 px-3.5 py-2.5 text-xs font-semibold flex items-center gap-2">
+                    <span>⚠️</span>
+                    <span id="t-payload-warning-text">Cargo weight exceeds vehicle payload capacity!</span>
+                </div>
+
+                <!-- Add-on Helpers -->
+                <label
+                    class="flex items-center justify-between p-3 rounded-xl border border-gray-200 bg-gray-50/70 cursor-pointer hover:border-forest-300 transition">
+                    <div class="flex items-center gap-2.5">
+                        <input id="t-helpers" type="checkbox" class="accent-forest-600 w-4 h-4 rounded" />
+                        <div>
+                            <p class="text-xs font-bold text-forest-900">Include 2 Loading / Unloading Helpers</p>
+                            <p class="text-[11px] text-gray-500">Recommended for heavy sacks & crates</p>
+                        </div>
+                    </div>
+                    <span class="text-xs font-extrabold text-forest-800">+₹350</span>
+                </label>
+
+                <!-- Transparent Fare Breakdown -->
+                <div class="rounded-xl bg-forest-50 border border-forest-200/80 p-3.5 space-y-1.5 text-xs">
+                    <div class="flex justify-between text-gray-600">
+                        <span>Estimated Distance (<span id="t-dist-route">Route</span>)</span>
+                        <span id="t-dist-km" class="font-bold text-forest-900">0 km</span>
+                    </div>
+                    <div class="flex justify-between text-gray-600">
+                        <span>Base Fare</span>
+                        <span id="t-fare-base" class="font-semibold text-forest-900">₹0</span>
+                    </div>
+                    <div class="flex justify-between text-gray-600">
+                        <span>Distance Charge (<span id="t-fare-rate-label">0 km × ₹0/km</span>)</span>
+                        <span id="t-fare-dist" class="font-semibold text-forest-900">₹0</span>
+                    </div>
+                    <div class="flex justify-between text-gray-600">
+                        <span>Loading / Unloading Helpers</span>
+                        <span id="t-fare-helpers" class="font-semibold text-forest-900">₹0</span>
+                    </div>
+                    <div
+                        class="flex justify-between pt-2 border-t border-forest-200 text-sm font-extrabold text-forest-900">
+                        <span>Total Estimated Fare</span>
+                        <span id="t-fare-total">₹0</span>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-end gap-2 pt-1">
+                    <button type="button" onclick="closeModal('transport-modal')"
+                        class="px-4 py-2 rounded-xl text-sm font-semibold text-gray-600 hover:bg-gray-100">Cancel</button>
+                    <button type="submit"
+                        class="px-5 py-2.5 rounded-xl bg-harvest-500 hover:bg-harvest-400 text-forest-900 font-bold text-sm shadow-sm">Confirm
+                        Pickup Booking</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toast-container"
+        class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-[calc(100%-2.5rem)] pointer-events-none">
+    </div>
+
+    <script>
+        /* ===========================
+           1.5 i18n DICTIONARY (EN / TE / HI)
+        ============================ */
+        const TRANSLATIONS = {
+            en: {
+                brandName: 'KisanDirect',
+                brandSub: 'Zero-Middleman Farm Portal • Telangana & AP',
+                viewAs: 'View as:',
+                roleBuyer: 'Bulk Buyer / Consumer',
+                roleBuyerShort: 'Buyer',
+                roleFarmer: 'Farmer',
+                roleStorage: 'Cold-Storage Operator',
+                roleStorageShort: 'Storage',
+                navTracker: 'Tracker',
+                btnListHarvest: '+ List Harvest',
+                tabMarketplace: 'Live Marketplace',
+                tabStorage: 'Cold-Storage Hub',
+                tabTransport: 'Transport',
+                tabFarmer: 'Farmer Portal / Sell',
+                tabOrders: 'Orders & Bookings',
+                searchPlaceholder: 'Search crops (e.g., Guntur Chilli, Sona Masoori, Turmeric), farmer, or district...',
+                allDistricts: 'All Districts',
+                organicOnly: 'Organic Only',
+                verifiedLots: 'verified direct farm lots available',
+                noLots: 'No farm lots match your filters. Try clearing your search or selecting "All Districts".',
+                savePct: 'Save',
+                directPrice: 'Direct Farm Price',
+                mandiRate: 'mandi',
+                availLot: 'Available Lot',
+                btnOrder: 'Order / Reserve',
+                btnOffer: 'Make Offer',
+                harvestLabel: 'Harvest',
+                qtl: 'qtl',
+                sortSavings: 'Sort: Highest Savings %',
+                sortPriceLow: 'Sort: Price (Low → High)',
+                sortPriceHigh: 'Sort: Price (High → Low)',
+                sortFresh: 'Sort: Freshest Harvest',
+                sortQty: 'Sort: Largest Lot Size',
+                storageTitle: 'Regional Cold-Storage & Preservation Hub',
+                storageSub: 'Reserve temperature-controlled chambers directly to reduce post-harvest spoilage and sell when prices peak.',
+                allTempZones: 'All Temp Zones',
+                mtAvailable: 'MT Available',
+                occupiedOf: 'occupied of',
+                btnBookReefer: 'Book Reefer',
+                btnBookSpace: 'Book Space',
+                transportTitle: 'Farm Logistics & Mini-Truck Dispatch',
+                transportSub: 'Schedule direct farm-to-buyer or farm-to-cold-storage pickups with transparent per-km pricing.',
+                availableNow: 'Available Now',
+                allHubDistricts: 'All Hub Districts',
+                verifiedVehicles: 'verified farm-logistics vehicles',
+                gpsTracked: 'GPS-tracked • Instant fare estimate',
+                noVehicles: 'No vehicles match your filters. Try expanding the hub district or vehicle type.',
+                dispatchTitle: 'Active Route Dispatch Board',
+                dispatchSub: "Today's scheduled farm pickups",
+                liveBadge: 'Live',
+                btnBookPickup: 'Book Pickup',
+                statusAvailable: 'Available',
+                statusOnTrip: 'On Trip',
+                completed: 'Completed',
+                baseLabel: 'base',
+                farmerTitle: 'List a New Harvest Batch',
+                farmerSub: 'Publish directly to bulk buyers & consumers with zero commission.',
+                lblCropName: 'Crop / Produce Name *',
+                lblCategory: 'Category *',
+                lblFarmerName: 'Farmer / FPO Name *',
+                lblDistrict: 'Location / District *',
+                lblQtyKg: 'Quantity Available (kg) *',
+                lblDirectPrice: 'Direct Farm Price (₹/kg) *',
+                lblMandiPrice: 'Typical Mandi/Retail Price (₹/kg) *',
+                lblHarvestDate: 'Harvest Date *',
+                lblQualityGrade: 'Quality Grade',
+                lblOrganicCheck: 'Certified Organic / Natural Farming',
+                lblPrebookCold: 'Pre-book local cold-storage space for this batch',
+                lblPublishNote: 'By publishing, your lot appears instantly in the Live Marketplace.',
+                btnPublishLot: 'Publish Harvest Lot',
+                savingsEarned: 'Middleman Savings Earned',
+                savingsEarnedSub: 'Extra revenue retained across your last 4 direct sales this season.',
+                activeLots: 'Active Lots',
+                pendingOffers: 'Pending Offers',
+                incomingOffers: 'Incoming Buyer Offers',
+                btnAcceptBid: 'Accept Bid',
+                btnDecline: 'Decline',
+                ordersTitle: 'Orders, Bids, Cold-Storage & Transport',
+                ordersSub: 'Track direct farm purchases, cold-chain reservations, and scheduled mini-truck pickups.',
+                filterAll: 'All',
+                filterProduce: 'Produce Orders',
+                filterStorage: 'Cold Storage',
+                filterTransport: 'Transport',
+                noOrders: 'No orders or bookings found for this filter.',
+                savedLabel: 'Saved',
+                logisticsBooking: 'Logistics booking',
+                coldBooking: 'Cold-chain booking',
+                kpiLots: 'Active Farm Lots',
+                kpiLotsSub: 'Direct from FPOs',
+                kpiSavings: 'Avg. Savings',
+                kpiSavingsSub: 'vs. mandi rates',
+                kpiStorage: 'Cold Storage',
+                kpiStorageSub: 'hubs online',
+                kpiPickups: 'Active Pickups',
+                kpiPickupsSub: 'Scheduled / En Route',
+                kpiFarmers: 'Verified Farmers',
+                kpiFarmersSub: 'Across 5 districts',
+                bannerBuyerTag: 'Bulk Buyer & Consumer Mode',
+                bannerBuyerTitle: 'Buy directly from Telangana & AP farms — save up to 34%',
+                bannerBuyerSub: 'Transparent farm-gate prices with instant mini-truck dispatch.',
+                bannerBuyerBtn1: 'Book Truck',
+                bannerBuyerBtn2: 'Browse Lots',
+                bannerFarmerTag: 'Farmer / FPO Mode',
+                bannerFarmerTitle: 'Sell your harvest directly & keep 100% of the profit',
+                bannerFarmerSub: 'List fresh lots in 30 seconds, pre-book cold storage, and schedule farm-gate pickups.',
+                bannerFarmerBtn: '+ Publish New Batch',
+                bannerStorageTag: 'Cold-Storage Operator Mode',
+                bannerStorageTitle: 'Manage regional cold-chain chambers & reefer arrivals',
+                bannerStorageSub: 'Real-time MT availability across chilled, spice-vault, and deep-freeze zones.',
+                bannerStorageBtn: 'View Chambers',
+                categories: { All: 'All', Grains: 'Grains', Spices: 'Spices', Vegetables: 'Vegetables', Fruits: 'Fruits', 'Cotton/Cash Crops': 'Cotton/Cash Crops' },
+                vehicleTypes: { All: 'All', 'Open Mini-Truck': 'Open Mini-Truck', 'Covered Van': 'Covered Van', 'Reefer / Cold-Chain': 'Reefer / Cold-Chain' },
+                districts: { Warangal: 'Warangal', Karimnagar: 'Karimnagar', Khammam: 'Khammam', Nizamabad: 'Nizamabad', Guntur: 'Guntur' },
+                statuses: { Pending: 'Pending', Scheduled: 'Scheduled', 'Driver Assigned': 'Driver Assigned', Confirmed: 'Confirmed', Delivered: 'Delivered', 'In Transit': 'In Transit', 'En Route': 'En Route', Stored: 'Stored', Accepted: 'Accepted', Declined: 'Declined' }
+            },
+            te: {
+                brandName: 'కిసాన్‌డైరెక్ట్',
+                brandSub: 'దళారులు లేని రైతు మార్కెట్ • తెలంగాణ & ఏపీ',
+                viewAs: 'వీక్షణ:',
+                roleBuyer: 'బల్క్ కొనుగోలుదారు / వినియోగదారు',
+                roleBuyerShort: 'కొనుగోలుదారు',
+                roleFarmer: 'రైతు',
+                roleStorage: 'కోల్డ్-స్టోరేజ్ నిర్వాహకుడు',
+                roleStorageShort: 'స్టోరేజ్',
+                navTracker: 'ట్రాకర్',
+                btnListHarvest: '+ పంటను నమోదు చేయండి',
+                tabMarketplace: 'లైవ్ మార్కెట్',
+                tabStorage: 'కోల్డ్-స్టోరేజ్ హబ్',
+                tabTransport: 'రవాణా / మినీ-ట్రక్',
+                tabFarmer: 'రైతు పోర్టల్ / అమ్మకం',
+                tabOrders: 'ఆర్డర్లు & బుకింగ్‌లు',
+                searchPlaceholder: 'పంటలు (ఉదా: గుంటూరు మిర్చి, సోనా మసూరి, పసుపు), రైతు లేదా జిల్లా వెతకండి...',
+                allDistricts: 'అన్ని జిల్లాలు',
+                organicOnly: 'సేంద్రీయ పంటలు మాత్రమే',
+                verifiedLots: 'ధృవీకరించబడిన ప్రత్యక్ష పంట లాట్లు అందుబాటులో ఉన్నాయి',
+                noLots: 'మీ ఫిల్టర్‌లకు సరిపోయే పంటలు లేవు. శోధనను క్లియర్ చేసి మళ్లీ ప్రయత్నించండి.',
+                savePct: 'ఆదా',
+                directPrice: 'ప్రత్యక్ష రైతు ధర',
+                mandiRate: 'మండి',
+                availLot: 'అందుబాటులో ఉన్న పరిమాణం',
+                btnOrder: 'ఆర్డర్ / రిజర్వ్',
+                btnOffer: 'ఆఫర్ ఇవ్వండి',
+                harvestLabel: 'కోత తేదీ',
+                qtl: 'క్వింటాళ్లు',
+                sortSavings: 'క్రమం: అత్యధిక ఆదా %',
+                sortPriceLow: 'క్రమం: ధర (తక్కువ → ఎక్కువ)',
+                sortPriceHigh: 'క్రమం: ధర (ఎక్కువ → తక్కువ)',
+                sortFresh: 'క్రమం: తాజా పంట',
+                sortQty: 'క్రమం: పెద్ద లాట్',
+                storageTitle: 'ప్రాంతీయ కోల్డ్-స్టోరేజ్ & నిల్వ కేంద్రం',
+                storageSub: 'పంట నష్టాన్ని తగ్గించడానికి మరియు మంచి ధర వచ్చినప్పుడు అమ్మడానికి కోల్డ్ స్టోరేజ్‌ను నేరుగా బుక్ చేయండి.',
+                allTempZones: 'అన్ని ఉష్ణోగ్రత జోన్‌లు',
+                mtAvailable: 'MT అందుబాటులో',
+                occupiedOf: 'నిండినది / మొత్తం',
+                btnBookReefer: 'రీఫర్ బుక్ చేయండి',
+                btnBookSpace: 'స్థలం బుక్ చేయండి',
+                transportTitle: 'వ్యవసాయ రవాణా & మినీ-ట్రక్ బుకింగ్',
+                transportSub: 'పొలం నుండి కొనుగోలుదారుకు లేదా కోల్డ్-స్టోరేజ్‌కు పారదర్శక కి.మీ ధరలతో పికప్ షెడ్యూల్ చేయండి.',
+                availableNow: 'ఇప్పుడు అందుబాటులో',
+                allHubDistricts: 'అన్ని హబ్ జిల్లాలు',
+                verifiedVehicles: 'ధృవీకరించబడిన రవాణా వాహనాలు',
+                gpsTracked: 'GPS ట్రాకింగ్ • తక్షణ ఛార్జీ అంచనా',
+                noVehicles: 'మీ ఫిల్టర్‌లకు సరిపోయే వాహనాలు లేవు.',
+                dispatchTitle: 'యాక్టివ్ రూట్ డిస్పాచ్ బోర్డ్',
+                dispatchSub: 'ఈరోజు షెడ్యూల్ చేసిన పికప్‌లు',
+                liveBadge: 'లైవ్',
+                btnBookPickup: 'పికప్ బుక్ చేయండి',
+                statusAvailable: 'అందుబాటులో',
+                statusOnTrip: 'ట్రిప్‌లో ఉంది',
+                completed: 'పూర్తయింది',
+                baseLabel: 'బేస్',
+                farmerTitle: 'కొత్త పంటను నమోదు చేయండి',
+                farmerSub: 'కమీషన్ లేకుండా నేరుగా బల్క్ కొనుగోలుదారులకు అమ్మండి.',
+                lblCropName: 'పంట పేరు *',
+                lblCategory: 'వర్గం *',
+                lblFarmerName: 'రైతు / FPO పేరు *',
+                lblDistrict: 'ప్రాంతం / జిల్లా *',
+                lblQtyKg: 'అందుబాటులో ఉన్న పరిమాణం (కిలోలు) *',
+                lblDirectPrice: 'ప్రత్యక్ష రైతు ధర (₹/కిలో) *',
+                lblMandiPrice: 'సాధారణ మండి ధర (₹/కిలో) *',
+                lblHarvestDate: 'కోత తేదీ *',
+                lblQualityGrade: 'నాణ్యత గ్రేడ్',
+                lblOrganicCheck: 'సర్టిఫైడ్ సేంద్రీయ / ప్రకృతి వ్యవసాయం',
+                lblPrebookCold: 'ఈ పంట కోసం స్థానిక కోల్డ్-స్టోరేజ్ ముందుగా బుక్ చేయండి',
+                lblPublishNote: 'నమోదు చేయగానే మీ పంట లైవ్ మార్కెట్‌లో కనిపిస్తుంది.',
+                btnPublishLot: 'పంటను ప్రచురించండి',
+                savingsEarned: 'దళారీ కమీషన్ ఆదా',
+                savingsEarnedSub: 'ఈ సీజన్‌లో మీ ప్రత్యక్ష అమ్మకాల ద్వారా మిగిలిన అదనపు ఆదాయం.',
+                activeLots: 'యాక్టివ్ లాట్లు',
+                pendingOffers: 'పెండింగ్ ఆఫర్లు',
+                incomingOffers: 'కొనుగోలుదారుల ఆఫర్లు',
+                btnAcceptBid: 'ఆఫర్ అంగీకరించండి',
+                btnDecline: 'తిరస్కరించండి',
+                ordersTitle: 'ఆర్డర్లు, ఆఫర్లు, కోల్డ్-స్టోరేజ్ & రవాణా',
+                ordersSub: 'మీ ప్రత్యక్ష కొనుగోళ్లు, నిల్వ రిజర్వేషన్లు మరియు మినీ-ట్రక్ పికప్‌లను ట్రాక్ చేయండి.',
+                filterAll: 'అన్నీ',
+                filterProduce: 'పంట ఆర్డర్లు',
+                filterStorage: 'కోల్డ్ స్టోరేజ్',
+                filterTransport: 'రవాణా',
+                noOrders: 'ఈ ఫిల్టర్‌లో ఆర్డర్లు లేదా బుకింగ్‌లు లేవు.',
+                savedLabel: 'ఆదా',
+                logisticsBooking: 'రవాణా బుకింగ్',
+                coldBooking: 'కోల్డ్-స్టోరేజ్ బుకింగ్',
+                kpiLots: 'యాక్టివ్ పంట లాట్లు',
+                kpiLotsSub: 'FPOల నుండి నేరుగా',
+                kpiSavings: 'సగటు ఆదా',
+                kpiSavingsSub: 'మండి ధరలతో పోలిస్తే',
+                kpiStorage: 'కోల్డ్ స్టోరేజ్',
+                kpiStorageSub: 'కేంద్రాలు ఆన్‌లైన్',
+                kpiPickups: 'యాక్టివ్ పికప్‌లు',
+                kpiPickupsSub: 'షెడ్యూల్ / మార్గంలో',
+                kpiFarmers: 'ధృవీకరించబడిన రైతులు',
+                kpiFarmersSub: '5 జిల్లాలలో',
+                bannerBuyerTag: 'బల్క్ కొనుగోలుదారు & వినియోగదారు మోడ్',
+                bannerBuyerTitle: 'తెలంగాణ & ఏపీ రైతుల నుండి నేరుగా కొనండి — 34% వరకు ఆదా చేయండి',
+                bannerBuyerSub: 'తక్షణ మినీ-ట్రక్ రవాణాతో పారదర్శక పొలం ధరలు.',
+                bannerBuyerBtn1: 'ట్రక్ బుక్ చేయండి',
+                bannerBuyerBtn2: 'పంటలు చూడండి',
+                bannerFarmerTag: 'రైతు / FPO మోడ్',
+                bannerFarmerTitle: 'మీ పంటను నేరుగా అమ్మండి & 100% లాభాన్ని పొందండి',
+                bannerFarmerSub: '30 సెకన్లలో పంట నమోదు, కోల్డ్-స్టోరేజ్ & పికప్ బుకింగ్.',
+                bannerFarmerBtn: '+ కొత్త పంట నమోదు',
+                bannerStorageTag: 'కోల్డ్-స్టోరేజ్ నిర్వాహక మోడ్',
+                bannerStorageTitle: 'ప్రాంతీయ కోల్డ్-చైన్ ఛాంబర్లు & రీఫర్ రాకను నిర్వహించండి',
+                bannerStorageSub: 'అన్ని ఉష్ణోగ్రత జోన్‌లలో రియల్-టైమ్ MT లభ్యత.',
+                bannerStorageBtn: 'ఛాంబర్లు చూడండి',
+                categories: { All: 'అన్నీ', Grains: 'ధాన్యాలు', Spices: 'సుగంధ ద్రవ్యాలు', Vegetables: 'కూరగాయలు', Fruits: 'పండ్లు', 'Cotton/Cash Crops': 'పత్తి / వాణిజ్య పంటలు' },
+                vehicleTypes: { All: 'అన్నీ', 'Open Mini-Truck': 'ఓపెన్ మినీ-ట్రక్', 'Covered Van': 'కవర్డ్ వ్యాన్', 'Reefer / Cold-Chain': 'రీఫర్ / కోల్డ్-చైన్' },
+                districts: { Warangal: 'వరంగల్', Karimnagar: 'కరీంనగర్', Khammam: 'ఖమ్మం', Nizamabad: 'నిజామాబాద్', Guntur: 'గుంటూరు' },
+                statuses: { Pending: 'పెండింగ్', Scheduled: 'షెడ్యూల్ చేయబడింది', 'Driver Assigned': 'డ్రైవర్ కేటాయించబడ్డారు', Confirmed: 'ధృవీకరించబడింది', Delivered: 'డెలివరీ పూర్తయింది', 'In Transit': 'రవాణాలో ఉంది', 'En Route': 'మార్గంలో ఉంది', Stored: 'నిల్వలో ఉంది', Accepted: 'అంగీకరించబడింది', Declined: 'తిరస్కరించబడింది' }
+            },
+            hi: {
+                brandName: 'किसानडायरेक्ट',
+                brandSub: 'बिना बिचौलियों का किसान पोर्टल • तेलंगाना & आंध्र',
+                viewAs: 'देखें:',
+                roleBuyer: 'थोक खरीदार / उपभोक्ता',
+                roleBuyerShort: 'खरीदार',
+                roleFarmer: 'किसान',
+                roleStorage: 'कोल्ड-स्टोरेज संचालक',
+                roleStorageShort: 'स्टोरेज',
+                navTracker: 'ट्रैकर',
+                btnListHarvest: '+ फसल जोड़ें',
+                tabMarketplace: 'लाइव मार्केट',
+                tabStorage: 'कोल्ड-स्टोरेज हब',
+                tabTransport: 'परिवहन / मिनी-ट्रक',
+                tabFarmer: 'किसान पोर्टल / बिक्री',
+                tabOrders: 'ऑर्डर & बुकिंग',
+                searchPlaceholder: 'फसल (जैसे गुंटूर मिर्च, सोना मसूरी, हल्दी), किसान या जिला खोजें...',
+                allDistricts: 'सभी जिले',
+                organicOnly: 'केवल जैविक (ऑर्गेनिक)',
+                verifiedLots: 'सत्यापित सीधी फसल लॉट उपलब्ध',
+                noLots: 'आपके फ़िल्टर से कोई फसल नहीं मिली। कृपया खोज साफ करें या "सभी जिले" चुनें।',
+                savePct: 'बचत',
+                directPrice: 'सीधा किसान मूल्य',
+                mandiRate: 'मंडी',
+                availLot: 'उपलब्ध मात्रा',
+                btnOrder: 'ऑर्डर / रिज़र्व',
+                btnOffer: 'ऑफ़र दें',
+                harvestLabel: 'कटाई तिथि',
+                qtl: 'क्विंटल',
+                sortSavings: 'क्रम: अधिकतम बचत %',
+                sortPriceLow: 'क्रम: कीमत (कम → अधिक)',
+                sortPriceHigh: 'क्रम: कीमत (अधिक → कम)',
+                sortFresh: 'क्रम: ताज़ी फसल',
+                sortQty: 'क्रम: बड़ा लॉट',
+                storageTitle: 'क्षेत्रीय कोल्ड-स्टोरेज एवं संरक्षण केंद्र',
+                storageSub: 'फसल खराब होने से बचाने और सही दाम मिलने पर बेचने के लिए सीधे कोल्ड-स्टोरेज बुक करें।',
+                allTempZones: 'सभी तापमान ज़ोन',
+                mtAvailable: 'MT उपलब्ध',
+                occupiedOf: 'भरा हुआ / कुल',
+                btnBookReefer: 'रीफर बुक करें',
+                btnBookSpace: 'जगह बुक करें',
+                transportTitle: 'कृषि परिवहन एवं मिनी-ट्रक बुकिंग',
+                transportSub: 'खेत से खरीदार या कोल्ड-स्टोरेज तक पारदर्शी प्रति कि.मी. दरों पर पिकअप बुक करें।',
+                availableNow: 'अभी उपलब्ध',
+                allHubDistricts: 'सभी हब जिले',
+                verifiedVehicles: 'सत्यापित परिवहन वाहन',
+                gpsTracked: 'GPS ट्रैकिंग • तुरंत किराया अनुमान',
+                noVehicles: 'आपके फ़िल्टर से कोई वाहन नहीं मिला।',
+                dispatchTitle: 'सक्रिय रूट डिस्पैच बोर्ड',
+                dispatchSub: 'आज के निर्धारित पिकअप',
+                liveBadge: 'लाइव',
+                btnBookPickup: 'पिकअप बुक करें',
+                statusAvailable: 'उपलब्ध',
+                statusOnTrip: 'यात्रा पर',
+                completed: 'पूर्ण',
+                baseLabel: 'बेस',
+                farmerTitle: 'नई फसल बैच दर्ज करें',
+                farmerSub: 'बिना कमीशन के सीधे थोक खरीदारों को बेचें।',
+                lblCropName: 'फसल का नाम *',
+                lblCategory: 'श्रेणी *',
+                lblFarmerName: 'किसान / FPO का नाम *',
+                lblDistrict: 'स्थान / जिला *',
+                lblQtyKg: 'उपलब्ध मात्रा (किलो) *',
+                lblDirectPrice: 'सीधा किसान मूल्य (₹/किलो) *',
+                lblMandiPrice: 'सामान्य मंडी भाव (₹/किलो) *',
+                lblHarvestDate: 'कटाई तिथि *',
+                lblQualityGrade: 'गुणवत्ता ग्रेड',
+                lblOrganicCheck: 'प्रमाणित जैविक / प्राकृतिक खेती',
+                lblPrebookCold: 'इस बैच के लिए स्थानीय कोल्ड-स्टोरेज पहले से बुक करें',
+                lblPublishNote: 'प्रकाशित करते ही आपकी फसल लाइव मार्केट में दिखाई देगी।',
+                btnPublishLot: 'फसल प्रकाशित करें',
+                savingsEarned: 'बिचौलिया बचत कमाई',
+                savingsEarnedSub: 'इस सीज़न में आपकी पिछली 4 सीधी बिक्री पर अतिरिक्त आय।',
+                activeLots: 'सक्रिय लॉट',
+                pendingOffers: 'लंबित ऑफ़र',
+                incomingOffers: 'खरीदारों के ऑफ़र',
+                btnAcceptBid: 'बोली स्वीकारें',
+                btnDecline: 'अस्वीकार करें',
+                ordersTitle: 'ऑर्डर, ऑफ़र, कोल्ड-स्टोरेज & परिवहन',
+                ordersSub: 'अपनी सीधी खरीद, कोल्ड-चेन बुकिंग और मिनी-ट्रक पिकअप को ट्रैक करें।',
+                filterAll: 'सभी',
+                filterProduce: 'फसल ऑर्डर',
+                filterStorage: 'कोल्ड स्टोरेज',
+                filterTransport: 'परिवहन',
+                noOrders: 'इस फ़िल्टर के लिए कोई ऑर्डर या बुकिंग नहीं मिली।',
+                savedLabel: 'बचत',
+                logisticsBooking: 'परिवहन बुकिंग',
+                coldBooking: 'कोल्ड-चेन बुकिंग',
+                kpiLots: 'सक्रिय फसल लॉट',
+                kpiLotsSub: 'सीधे FPO से',
+                kpiSavings: 'औसत बचत',
+                kpiSavingsSub: 'मंडी भाव की तुलना में',
+                kpiStorage: 'कोल्ड स्टोरेज',
+                kpiStorageSub: 'केंद्र ऑनलाइन',
+                kpiPickups: 'सक्रिय पिकअप',
+                kpiPickupsSub: 'निर्धारित / रास्ते में',
+                kpiFarmers: 'सत्यापित किसान',
+                kpiFarmersSub: '5 जिलों में',
+                bannerBuyerTag: 'थोक खरीदार एवं उपभोक्ता मोड',
+                bannerBuyerTitle: 'तेलंगाना और आंध्र के किसानों से सीधे खरीदें — 34% तक बचाएं',
+                bannerBuyerSub: 'तुरंत मिनी-ट्रक डिलीवरी के साथ पारदर्शी खेत-दरें।',
+                bannerBuyerBtn1: 'ट्रक बुक करें',
+                bannerBuyerBtn2: 'फसलें देखें',
+                bannerFarmerTag: 'किसान / FPO मोड',
+                bannerFarmerTitle: 'अपनी फसल सीधे बेचें और 100% मुनाफा कमाएं',
+                bannerFarmerSub: '30 सेकंड में फसल जोड़ें, कोल्ड-स्टोरेज और पिकअप बुक करें।',
+                bannerFarmerBtn: '+ नया बैच जोड़ें',
+                bannerStorageTag: 'कोल्ड-स्टोरेज संचालक मोड',
+                bannerStorageTitle: 'क्षेत्रीय कोल्ड-चेन चैंबर और रीफर आगमन प्रबंधित करें',
+                bannerStorageSub: 'सभी तापमान ज़ोन में रियल-टाइम MT उपलब्धता।',
+                bannerStorageBtn: 'चैंबर देखें',
+                categories: { All: 'सभी', Grains: 'अनाज', Spices: 'मसाले', Vegetables: 'सब्जियां', Fruits: 'फल', 'Cotton/Cash Crops': 'कपास / नकदी फसलें' },
+                vehicleTypes: { All: 'सभी', 'Open Mini-Truck': 'ओपन मिनी-ट्रक', 'Covered Van': 'कवर्ड वैन', 'Reefer / Cold-Chain': 'रीफर / कोल्ड-चेन' },
+                districts: { Warangal: 'वारंगल', Karimnagar: 'करीमनगर', Khammam: 'खम्मम', Nizamabad: 'निज़ामाबाद', Guntur: 'गुंटूर' },
+                statuses: { Pending: 'लंबित', Scheduled: 'निर्धारित', 'Driver Assigned': 'ड्राइवर नियुक्त', Confirmed: 'पुष्टि की गई', Delivered: 'डिलीवर हो गया', 'In Transit': 'परिवहन में', 'En Route': 'रास्ते में', Stored: 'संग्रहीत', Accepted: 'स्वीकृत', Declined: 'अस्वीकृत' }
+            }
+        };
+
+        function t(key) {
+            const lang = (state && state.lang) || 'en';
+            return (TRANSLATIONS[lang] && TRANSLATIONS[lang][key]) || TRANSLATIONS.en[key] || key;
+        }
+
+        function tMap(group, key) {
+            const lang = (state && state.lang) || 'en';
+            return (TRANSLATIONS[lang] && TRANSLATIONS[lang][group] && TRANSLATIONS[lang][group][key]) || (TRANSLATIONS.en[group] && TRANSLATIONS.en[group][key]) || key;
+        }
+
+        function setLang(lang) {
+            if (!TRANSLATIONS[lang]) return;
+            state.lang = lang;
+            try { localStorage.setItem('kisandirect_lang', lang); } catch (e) { }
+            saveState();
+            renderAll();
+            const names = { en: 'English', te: 'తెలుగు', hi: 'हिन्दी' };
+            showToast(`Language changed to ${names[lang]}`, 'info');
+        }
+
+        function applyStaticTranslations() {
+            document.documentElement.lang = state.lang || 'en';
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                el.textContent = t(key);
+            });
+            const searchEl = document.getElementById('market-search');
+            if (searchEl) searchEl.placeholder = t('searchPlaceholder');
+
+            // Update active language button styling
+            document.querySelectorAll('.lang-btn').forEach(btn => {
+                const active = btn.dataset.lang === state.lang;
+                btn.className = active
+                    ? 'lang-btn px-2.5 py-1.5 rounded-lg text-xs font-extrabold transition-all bg-harvest-500 text-forest-900 shadow-sm'
+                    : 'lang-btn px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all text-forest-100 hover:bg-forest-700';
+            });
+        }
+
+        /* ===========================
+           2. STATE & PERSISTENCE
+        ============================ */
+        const DISTRICT_DISTANCES = {
+            Warangal: { Warangal: 18, Karimnagar: 72, Khammam: 112, Nizamabad: 165, Guntur: 235 },
+            Karimnagar: { Warangal: 72, Karimnagar: 16, Khammam: 175, Nizamabad: 145, Guntur: 295 },
+            Khammam: { Warangal: 112, Karimnagar: 175, Khammam: 15, Nizamabad: 255, Guntur: 135 },
+            Nizamabad: { Warangal: 165, Karimnagar: 145, Khammam: 255, Nizamabad: 14, Guntur: 350 },
+            Guntur: { Warangal: 235, Karimnagar: 295, Khammam: 135, Nizamabad: 350, Guntur: 16 }
+        };
+
+        const DEFAULT_LISTINGS = [
+            { id: 'lot-1', crop: 'Guntur Teja Red Chilli', category: 'Spices', farmer: 'Venkateswarlu G.', location: 'Guntur', qtyKg: 2400, pricePerKg: 165, mandiPricePerKg: 225, harvestDate: '2026-12-20', grade: 'Grade A+', organic: false, emoji: '🌶️' },
+            { id: 'lot-2', crop: 'Sona Masoori Raw Rice', category: 'Grains', farmer: 'Padma Rao (FPO)', location: 'Karimnagar', qtyKg: 5000, pricePerKg: 42, mandiPricePerKg: 58, harvestDate: '2026-12-18', grade: 'Grade A', organic: true, emoji: '🌾' },
+            { id: 'lot-3', crop: 'Nizamabad Turmeric Fingers', category: 'Spices', farmer: 'Srinivas Reddy', location: 'Nizamabad', qtyKg: 1800, pricePerKg: 128, mandiPricePerKg: 175, harvestDate: '2026-12-19', grade: 'Grade A+', organic: true, emoji: '🫚' },
+            { id: 'lot-4', crop: 'Warangal Fresh Tomatoes', category: 'Vegetables', farmer: 'Lakshmi Narayana', location: 'Warangal', qtyKg: 1200, pricePerKg: 19, mandiPricePerKg: 29, harvestDate: '2026-12-24', grade: 'Grade A', organic: false, emoji: '🍅' },
+            { id: 'lot-5', crop: 'Khammam Sweet Oranges', category: 'Fruits', farmer: 'K. Bhaskar Rao', location: 'Khammam', qtyKg: 950, pricePerKg: 38, mandiPricePerKg: 56, harvestDate: '2026-12-22', grade: 'Grade A', organic: true, emoji: '🍊' },
+            { id: 'lot-6', crop: 'Warangal Long-Staple Cotton', category: 'Cotton/Cash Crops', farmer: 'Ramesh Reddy', location: 'Warangal', qtyKg: 3200, pricePerKg: 68, mandiPricePerKg: 84, harvestDate: '2026-12-15', grade: 'Grade A', organic: false, emoji: '☁️' }
+        ];
+
+        const DEFAULT_FACILITIES = [
+            { id: 'cs-1', name: 'Kakatiya Agri Cold Vault', district: 'Warangal', location: 'Enumamula Market Yard, Warangal', distanceKm: 6, rating: 4.8, totalMT: 500, availableMT: 185, zones: ['2°C–4°C', '10°C–14°C'], crops: ['Chilli', 'Tomatoes', 'Vegetables'], ratePerMTMonth: 1250, hourlyRateNote: 'Flexible 7-day & monthly slabs' },
+            { id: 'cs-2', name: 'Godavari Chill & Spice Storage', district: 'Nizamabad', location: 'Armoor Road, Nizamabad', distanceKm: 14, rating: 4.7, totalMT: 800, availableMT: 310, zones: ['10°C–14°C'], crops: ['Turmeric', 'Dry Chilli', 'Spices'], ratePerMTMonth: 1100, hourlyRateNote: 'Humidity-controlled spice vaults' },
+            { id: 'cs-3', name: 'Deccan Frost Chain Hub', district: 'Khammam', location: 'Wyra Industrial Area, Khammam', distanceKm: 9, rating: 4.9, totalMT: 400, availableMT: 120, zones: ['2°C–4°C', '-18°C'], crops: ['Fruits', 'Pulp', 'Perishables'], ratePerMTMonth: 1450, hourlyRateNote: '24/7 solar-backed refrigeration' },
+            { id: 'cs-4', name: 'Guntur Mirchi Cold Park', district: 'Guntur', location: 'Ankireddypalem, Guntur', distanceKm: 11, rating: 4.8, totalMT: 1200, availableMT: 440, zones: ['10°C–14°C', '2°C–4°C'], crops: ['Red Chilli', 'Cotton', 'Grains'], ratePerMTMonth: 1050, hourlyRateNote: 'Direct loading docks & weighbridge' }
+        ];
+
+        const DEFAULT_VEHICLES = [
+            { id: 'v-1', name: 'Tata Ace Gold', type: 'Open Mini-Truck', plate: 'TS 03 UA 4821', hub: 'Warangal', payloadKg: 750, driver: 'Mallesh G.', rating: 4.8, baseFare: 300, perKm: 18, coldChain: false, available: true, emoji: '🛻' },
+            { id: 'v-2', name: 'Mahindra Bolero Pik-Up', type: 'Open Mini-Truck', plate: 'TS 02 UB 9104', hub: 'Karimnagar', payloadKg: 1500, driver: 'Raju K.', rating: 4.9, baseFare: 450, perKm: 22, coldChain: false, available: true, emoji: '🚚' },
+            { id: 'v-3', name: 'Ashok Leyland Dost+', type: 'Covered Van', plate: 'TS 04 UC 3319', hub: 'Khammam', payloadKg: 1500, driver: 'Satyanarayana P.', rating: 4.7, baseFare: 500, perKm: 24, coldChain: false, available: true, emoji: '🚐' },
+            { id: 'v-4', name: 'Eicher Pro 2049 Reefer', type: 'Reefer / Cold-Chain', plate: 'AP 07 TG 7752', hub: 'Guntur', payloadKg: 2500, driver: 'Nageshwar Rao', rating: 4.9, baseFare: 950, perKm: 36, coldChain: true, tempRange: '2°C–10°C', available: true, emoji: '🧊' },
+            { id: 'v-5', name: 'Piaggio Ape Xtra LDX', type: 'Open Mini-Truck', plate: 'TS 16 UD 1180', hub: 'Nizamabad', payloadKg: 550, driver: 'Ibrahim M.', rating: 4.6, baseFare: 220, perKm: 14, coldChain: false, available: false, emoji: '🛺' },
+            { id: 'v-6', name: 'Swaraj Mazda Cold Van', type: 'Reefer / Cold-Chain', plate: 'TS 03 UE 6640', hub: 'Warangal', payloadKg: 2000, driver: 'Prakash V.', rating: 4.8, baseFare: 850, perKm: 32, coldChain: true, tempRange: '2°C–8°C', available: true, emoji: '❄️' }
+        ];
+
+        const DEFAULT_ORDERS = [
+            { id: 'KD-4821', type: 'Produce', title: 'Sona Masoori Raw Rice — 500 kg', party: 'Padma Rao (Karimnagar)', amount: 21000, savings: 8000, status: 'Confirmed', date: '2026-12-23' },
+            { id: 'CS-1904', type: 'Storage', title: 'Kakatiya Agri Cold Vault — 10 MT (Chilli)', party: 'Zone: 10°C–14°C • 2 mo', amount: 25000, savings: 0, status: 'Stored', date: '2026-12-21' },
+            { id: 'TR-2026-112', type: 'Transport', title: 'Tata Ace Gold — Fresh Tomatoes (600 kg)', party: 'Enumamula Farm, Warangal → Regional Wholesale Yard', amount: 624, savings: 0, status: 'En Route', date: '2026-12-25', tripType: 'Farm-to-Buyer', driver: 'Mallesh G.' }
+        ];
+
+        const DEFAULT_OFFERS = [
+            { id: 'off-1', buyer: 'Deccan Spice Traders', crop: 'Guntur Teja Red Chilli', qtyKg: 500, offerPrice: 158, status: 'Pending' },
+            { id: 'off-2', buyer: 'Hyderabad Organic Co-op', crop: 'Nizamabad Turmeric Fingers', qtyKg: 300, offerPrice: 122, status: 'Pending' }
+        ];
+
+        const STORAGE_KEY = 'kisandirect_state_v2';
+        let state = loadState();
+
+        function loadState() {
+            const savedLang = (() => { try { return localStorage.getItem('kisandirect_lang'); } catch (e) { return null; } })();
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    if (!parsed.lang) parsed.lang = savedLang || 'en';
+                    return parsed;
+                }
+            } catch (e) { }
+            return {
+                lang: savedLang || 'en',
+                role: 'buyer',
+                activeTab: 'marketplace',
+                selectedCategory: 'All',
+                selectedVehicleType: 'All',
+                orderFilter: 'All',
+                orderMode: 'buy',
+                tripType: 'Farm-to-Buyer',
+                farmerEarnings: 48500,
+                listings: DEFAULT_LISTINGS,
+                facilities: DEFAULT_FACILITIES,
+                vehicles: DEFAULT_VEHICLES,
+                orders: DEFAULT_ORDERS,
+                offers: DEFAULT_OFFERS
+            };
+        }
+
+        function saveState() {
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { }
+        }
+
+        /* ===========================
+           3. UI HELPERS
+        ============================ */
+        function formatINR(num) {
+            return '₹' + Number(num || 0).toLocaleString('en-IN', { maximumFractionDigits: 0 });
+        }
+
+        function savingsPct(direct, mandi) {
+            if (!mandi || mandi <= direct) return 0;
+            return Math.round(((mandi - direct) / mandi) * 100);
+        }
+
+        function showToast(msg, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const el = document.createElement('div');
+            const colors = {
+                success: 'bg-forest-800 text-white border-forest-600',
+                amber: 'bg-harvest-500 text-forest-900 border-harvest-400',
+                info: 'bg-slate-800 text-white border-slate-600'
+            };
+            el.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg border text-sm font-semibold flex items-center gap-2 animate-fade-in ${colors[type] || colors.success}`;
+            el.innerHTML = `<span>${type === 'success' ? '✅' : type === 'amber' ? '🚚' : 'ℹ️'}</span><span>${msg}</span>`;
+            container.appendChild(el);
+            setTimeout(() => {
+                el.style.opacity = '0';
+                el.style.transition = 'opacity 0.3s ease';
+                setTimeout(() => el.remove(), 300);
+            }, 3400);
+        }
+
+        function openModal(id) {
+            const el = document.getElementById(id);
+            el.classList.remove('hidden');
+            el.classList.add('flex');
+        }
+
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            el.classList.add('hidden');
+            el.classList.remove('flex');
+        }
+
+        /* ===========================
+           4. NAVIGATION & ROLE SWITCHER
+        ============================ */
+        function setRole(role) {
+            state.role = role;
+            if (role === 'farmer') state.activeTab = 'farmer';
+            else if (role === 'storage') state.activeTab = 'storage';
+            else state.activeTab = 'marketplace';
+            saveState();
+            renderAll();
+            const label = role === 'farmer' ? 'Farmer View' : role === 'storage' ? 'Cold-Storage Operator View' : 'Bulk Buyer / Consumer View';
+            showToast(`Switched to ${label}`, 'info');
+        }
+
+        function switchTab(tab) {
+            state.activeTab = tab;
+            saveState();
+            renderAll();
+        }
+
+        function renderRoleBannerAndNav() {
+            document.querySelectorAll('.role-btn').forEach(btn => {
+                const active = btn.dataset.role === state.role;
+                btn.className = btn.className.replace(/bg-harvest-500 text-forest-900 shadow-sm|text-forest-100 hover:bg-forest-700/g, '').trim();
+                if (active) btn.classList.add('bg-harvest-500', 'text-forest-900', 'shadow-sm');
+                else btn.classList.add('text-forest-100', 'hover:bg-forest-700');
+            });
+
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                const active = btn.dataset.tab === state.activeTab;
+                btn.className = active
+                    ? 'tab-btn whitespace-nowrap px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-2 transition-all bg-forest-800 text-white shadow-sm'
+                    : 'tab-btn whitespace-nowrap px-4 py-2 rounded-xl text-sm font-semibold flex items-center gap-2 transition-all text-gray-600 hover:bg-forest-50 hover:text-forest-800';
+            });
+
+            document.querySelectorAll('.tab-panel').forEach(panel => {
+                panel.classList.toggle('hidden', panel.id !== `tab-${state.activeTab}`);
+            });
+
+            const banner = document.getElementById('role-banner');
+            if (state.role === 'buyer') {
+                banner.innerHTML = `
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-harvest-300">${t('bannerBuyerTag')}</span>
+            <h1 class="text-lg sm:text-xl font-extrabold mt-0.5">${t('bannerBuyerTitle')}</h1>
+            <p class="text-xs sm:text-sm text-forest-100 mt-0.5">${t('bannerBuyerSub')}</p>
+          </div>
+          <div class="flex gap-2 shrink-0">
+            <button onclick="switchTab('transport')" class="bg-forest-900/70 hover:bg-forest-900 text-white font-bold text-xs px-3.5 py-2.5 rounded-xl border border-forest-600 transition">🚚 ${t('bannerBuyerBtn1')}</button>
+            <button onclick="switchTab('marketplace')" class="bg-harvest-500 hover:bg-harvest-400 text-forest-900 font-bold text-xs px-4 py-2.5 rounded-xl shadow-sm transition">${t('bannerBuyerBtn2')}</button>
+          </div>
+        `;
+            } else if (state.role === 'farmer') {
+                banner.innerHTML = `
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-harvest-300">${t('bannerFarmerTag')}</span>
+            <h1 class="text-lg sm:text-xl font-extrabold mt-0.5">${t('bannerFarmerTitle')}</h1>
+            <p class="text-xs sm:text-sm text-forest-100 mt-0.5">${t('bannerFarmerSub')}</p>
+          </div>
+          <button onclick="switchTab('farmer')" class="shrink-0 bg-harvest-500 hover:bg-harvest-400 text-forest-900 font-bold text-xs px-4 py-2.5 rounded-xl shadow-sm transition">${t('bannerFarmerBtn')}</button>
+        `;
+            } else {
+                banner.innerHTML = `
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-harvest-300">${t('bannerStorageTag')}</span>
+            <h1 class="text-lg sm:text-xl font-extrabold mt-0.5">${t('bannerStorageTitle')}</h1>
+            <p class="text-xs sm:text-sm text-forest-100 mt-0.5">${t('bannerStorageSub')}</p>
+          </div>
+          <button onclick="switchTab('storage')" class="shrink-0 bg-harvest-500 hover:bg-harvest-400 text-forest-900 font-bold text-xs px-4 py-2.5 rounded-xl shadow-sm transition">${t('bannerStorageBtn')}</button>
+        `;
+            }
+
+            document.getElementById('nav-orders-count').textContent = state.orders.length;
+        }
+
+        function renderKPIs() {
+            const avgSavings = state.listings.length
+                ? Math.round(state.listings.reduce((acc, l) => acc + savingsPct(l.pricePerKg, l.mandiPricePerKg), 0) / state.listings.length)
+                : 0;
+            const totalAvailMT = state.facilities.reduce((acc, f) => acc + f.availableMT, 0);
+            const activePickups = state.orders.filter(o => o.type === 'Transport' && o.status !== 'Delivered').length;
+
+            const kpis = [
+                { label: t('kpiLots'), value: state.listings.length, sub: t('kpiLotsSub'), icon: '🌾', color: 'text-forest-700 bg-forest-50' },
+                { label: t('kpiSavings'), value: `${avgSavings}%`, sub: t('kpiSavingsSub'), icon: '💰', color: 'text-harvest-700 bg-harvest-50' },
+                { label: t('kpiStorage'), value: `${totalAvailMT} MT`, sub: `${state.facilities.length} ${t('kpiStorageSub')}`, icon: '❄️', color: 'text-blue-700 bg-blue-50' },
+                { label: t('kpiPickups'), value: activePickups, sub: t('kpiPickupsSub'), icon: '🚚', color: 'text-indigo-700 bg-indigo-50' },
+                { label: t('kpiFarmers'), value: '1,240+', sub: t('kpiFarmersSub'), icon: '✅', color: 'text-emerald-700 bg-emerald-50' }
+            ];
+
+            document.getElementById('kpi-grid').innerHTML = kpis.map(k => `
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-200/80 flex items-start justify-between gap-2">
+          <div>
+            <p class="text-[11px] font-semibold text-gray-500 uppercase tracking-wide">${k.label}</p>
+            <p class="text-2xl font-extrabold text-forest-900 mt-1">${k.value}</p>
+            <p class="text-[11px] text-gray-500 mt-0.5">${k.sub}</p>
+          </div>
+          <div class="w-9 h-9 rounded-xl ${k.color} flex items-center justify-center text-base shrink-0">${k.icon}</div>
+        </div>
+      `).join('');
+        }
+
+        /* ===========================
+           5. MARKETPLACE RENDERING
+        ============================ */
+        const CATEGORIES = ['All', 'Grains', 'Spices', 'Vegetables', 'Fruits', 'Cotton/Cash Crops'];
+
+        function renderCategoryChips() {
+            document.getElementById('category-chips').innerHTML = CATEGORIES.map(cat => {
+                const active = state.selectedCategory === cat;
+                return `<button onclick="setCategory('${cat}')" class="whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-semibold transition border ${active ? 'bg-forest-800 text-white border-forest-800 shadow-sm' : 'bg-white text-gray-700 border-gray-200 hover:border-forest-400 hover:text-forest-800'
+                    }">${tMap('categories', cat)}</button>`;
+            }).join('');
+        }
+
+        function setCategory(cat) {
+            state.selectedCategory = cat;
+            renderCategoryChips();
+            renderMarketplace();
+        }
+
+        function renderMarketplace() {
+            const q = (document.getElementById('market-search').value || '').toLowerCase().trim();
+            const loc = document.getElementById('market-location').value;
+            const sort = document.getElementById('market-sort').value;
+            const organicOnly = document.getElementById('market-organic-only').checked;
+
+            let filtered = state.listings.filter(item => {
+                if (state.selectedCategory !== 'All' && item.category !== state.selectedCategory) return false;
+                if (loc !== 'All' && item.location !== loc) return false;
+                if (organicOnly && !item.organic) return false;
+                if (q) {
+                    const hay = `${item.crop} ${item.farmer} ${item.location} ${item.category}`.toLowerCase();
+                    if (!hay.includes(q)) return false;
+                }
+                return true;
+            });
+
+            if (sort === 'savings') filtered.sort((a, b) => savingsPct(b.pricePerKg, b.mandiPricePerKg) - savingsPct(a.pricePerKg, a.mandiPricePerKg));
+            if (sort === 'price-low') filtered.sort((a, b) => a.pricePerKg - b.pricePerKg);
+            if (sort === 'price-high') filtered.sort((a, b) => b.pricePerKg - a.pricePerKg);
+            if (sort === 'fresh') filtered.sort((a, b) => new Date(b.harvestDate) - new Date(a.harvestDate));
+            if (sort === 'qty') filtered.sort((a, b) => b.qtyKg - a.qtyKg);
+
+            document.getElementById('market-count').textContent = filtered.length;
+            const grid = document.getElementById('listings-grid');
+            if (!filtered.length) {
+                grid.innerHTML = `<div class="col-span-full bg-white rounded-2xl p-10 text-center border border-dashed border-gray-300 text-gray-500">No farm lots match your filters. Try clearing your search or selecting "All Districts".</div>`;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(item => {
+                const pct = savingsPct(item.pricePerKg, item.mandiPricePerKg);
+                const quintals = (item.qtyKg / 100).toFixed(1);
+                return `
+          <article class="bg-white rounded-2xl border border-gray-200/80 p-4 sm:p-5 flex flex-col justify-between card-hover">
+            <div>
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-11 h-11 rounded-xl bg-forest-50 border border-forest-100 flex items-center justify-center text-2xl shrink-0">${item.emoji || '🌿'}</div>
+                  <div>
+                    <h3 class="font-bold text-forest-900 leading-snug">${item.crop}</h3>
+                    <p class="text-xs text-gray-500">${item.farmer} • <span class="font-medium text-forest-700">📍 ${item.location}</span></p>
+                  </div>
+                </div>
+                <span class="shrink-0 bg-emerald-100 text-emerald-800 text-[11px] font-extrabold px-2.5 py-1 rounded-full">Save ${pct}%</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5 mt-3">
+                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-gray-100 text-gray-700">${item.category}</span>
+                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-harvest-50 text-harvest-700 border border-harvest-200/70">${item.grade}</span>
+                ${item.organic ? `<span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-forest-100 text-forest-800">🌿 Organic</span>` : ''}
+                <span class="text-[11px] text-gray-500 ml-auto">Harvest: ${item.harvestDate}</span>
+              </div>
+              <div class="mt-4 pt-3 border-t border-gray-100 flex items-end justify-between">
+                <div>
+                  <p class="text-[11px] text-gray-500 font-medium">Direct Farm Price</p>
+                  <div class="flex items-baseline gap-2">
+                    <span class="text-2xl font-extrabold text-forest-900">₹${item.pricePerKg}<span class="text-xs font-semibold text-gray-500">/kg</span></span>
+                    <span class="text-xs text-gray-400 line-through">₹${item.mandiPricePerKg} mandi</span>
+                  </div>
+                </div>
+                <div class="text-right">
+                  <p class="text-[11px] text-gray-500 font-medium">Available Lot</p>
+                  <p class="text-sm font-bold text-forest-800">${item.qtyKg.toLocaleString('en-IN')} kg <span class="text-[11px] font-normal text-gray-500">(${quintals} qtl)</span></p>
+                </div>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2 mt-4">
+              <button onclick="openOrderModal('${item.id}', 'buy')" class="py-2.5 rounded-xl bg-forest-800 hover:bg-forest-700 text-white text-xs font-bold transition shadow-sm">Order / Reserve</button>
+              <button onclick="openOrderModal('${item.id}', 'offer')" class="py-2.5 rounded-xl bg-harvest-100 hover:bg-harvest-200 text-forest-900 text-xs font-bold transition">Make Offer</button>
+            </div>
+          </article>
+        `;
+            }).join('');
+        }
+
+        /* ===========================
+           6. COLD-STORAGE HUB
+        ============================ */
+        function renderFacilities() {
+            const zoneFilter = document.getElementById('storage-temp-filter').value;
+            const list = state.facilities.filter(f => zoneFilter === 'All' || f.zones.includes(zoneFilter));
+
+            document.getElementById('facilities-grid').innerHTML = list.map(f => {
+                const pctUsed = Math.round(((f.totalMT - f.availableMT) / f.totalMT) * 100);
+                return `
+          <div class="bg-white rounded-2xl border border-gray-200/80 p-5 flex flex-col justify-between card-hover">
+            <div>
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <h3 class="font-bold text-forest-900 text-base">${f.name}</h3>
+                  <p class="text-xs text-gray-500 mt-0.5">📍 ${f.location} • ${f.distanceKm} km away</p>
+                </div>
+                <span class="bg-harvest-50 text-harvest-700 border border-harvest-200 text-xs font-bold px-2 py-0.5 rounded-lg">★ ${f.rating}</span>
+              </div>
+              <div class="mt-4">
+                <div class="flex justify-between text-xs mb-1">
+                  <span class="font-semibold text-forest-800">${f.availableMT} MT Available</span>
+                  <span class="text-gray-500">${pctUsed}% occupied of ${f.totalMT} MT</span>
+                </div>
+                <div class="w-full h-2.5 rounded-full bg-gray-100 overflow-hidden">
+                  <div class="h-full bg-gradient-to-r from-forest-600 to-forest-400 rounded-full" style="width:${pctUsed}%"></div>
+                </div>
+              </div>
+              <div class="mt-3.5 flex flex-wrap gap-1.5">
+                ${f.zones.map(z => `<span class="text-[11px] font-bold bg-blue-50 text-blue-800 border border-blue-200 px-2 py-0.5 rounded-md">❄️ ${z}</span>`).join('')}
+                ${f.crops.map(c => `<span class="text-[11px] bg-gray-100 text-gray-700 px-2 py-0.5 rounded-md">${c}</span>`).join('')}
+              </div>
+            </div>
+            <div class="mt-4 pt-3.5 border-t border-gray-100 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <p class="text-lg font-extrabold text-forest-900">${formatINR(f.ratePerMTMonth)}<span class="text-xs font-medium text-gray-500"> / MT / mo</span></p>
+                <p class="text-[11px] text-gray-500">${f.hourlyRateNote}</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <button onclick="quickBookReeferToFacility('${f.id}')" class="px-3 py-2.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 text-xs font-bold transition">🚚 Book Reefer</button>
+                <button onclick="openStorageModal('${f.id}')" class="px-4 py-2.5 rounded-xl bg-forest-800 hover:bg-forest-700 text-white text-xs font-bold shadow-sm transition">Book Space</button>
+              </div>
+            </div>
+          </div>
+        `;
+            }).join('');
+
+            const coldSelect = document.getElementById('f-cold-facility');
+            if (coldSelect) coldSelect.innerHTML = state.facilities.map(f => `<option value="${f.id}">${f.name} (${f.availableMT} MT free)</option>`).join('');
+
+            const dropFacSelect = document.getElementById('t-dropoff-facility');
+            if (dropFacSelect) dropFacSelect.innerHTML = state.facilities.map(f => `<option value="${f.id}">${f.name} — ${f.district}</option>`).join('');
+        }
+
+        function quickBookReeferToFacility(facilityId) {
+            const reefer = state.vehicles.find(v => v.coldChain && v.available) || state.vehicles[0];
+            openTransportModal(reefer.id, { tripType: 'Farm-to-Cold-Storage', facilityId });
+        }
+
+        /* ===========================
+           7. TRANSPORT & MINI-TRUCK MODULE
+        ============================ */
+        const VEHICLE_TYPES = ['All', 'Open Mini-Truck', 'Covered Van', 'Reefer / Cold-Chain'];
+
+        function renderVehicleTypeChips() {
+            document.getElementById('vehicle-type-chips').innerHTML = VEHICLE_TYPES.map(vt => {
+                const active = state.selectedVehicleType === vt;
+                return `<button onclick="setVehicleType('${vt}')" class="whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-semibold transition border ${active ? 'bg-forest-800 text-white border-forest-800 shadow-sm' : 'bg-white text-gray-700 border-gray-200 hover:border-forest-400 hover:text-forest-800'
+                    }">${tMap('vehicleTypes', vt)}</button>`;
+            }).join('');
+        }
+
+        function setVehicleType(vt) {
+            state.selectedVehicleType = vt;
+            renderVehicleTypeChips();
+            renderTransport();
+        }
+
+        function renderTransport() {
+            const dist = document.getElementById('transport-district-filter').value;
+            const availOnly = document.getElementById('transport-available-only').checked;
+
+            const filtered = state.vehicles.filter(v => {
+                if (state.selectedVehicleType !== 'All' && v.type !== state.selectedVehicleType) return false;
+                if (dist !== 'All' && v.hub !== dist) return false;
+                if (availOnly && !v.available) return false;
+                return true;
+            });
+
+            document.getElementById('fleet-count').textContent = filtered.length;
+            const grid = document.getElementById('fleet-grid');
+
+            if (!filtered.length) {
+                grid.innerHTML = `<div class="col-span-full bg-white rounded-2xl p-8 text-center border border-dashed border-gray-300 text-gray-500">No vehicles match your filters. Try expanding the hub district or vehicle type.</div>`;
+            } else {
+                grid.innerHTML = filtered.map(v => `
+          <article class="bg-white rounded-2xl border border-gray-200/80 p-4 flex flex-col justify-between card-hover">
+            <div>
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-11 h-11 rounded-xl ${v.coldChain ? 'bg-blue-50 border-blue-100' : 'bg-forest-50 border-forest-100'} border flex items-center justify-center text-2xl shrink-0">${v.emoji}</div>
+                  <div>
+                    <h3 class="font-bold text-forest-900 leading-snug text-sm">${v.name}</h3>
+                    <p class="text-[11px] text-gray-500">${v.type} • <span class="font-mono font-semibold text-gray-600">${v.plate}</span></p>
+                  </div>
+                </div>
+                <span class="shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full ${v.available ? 'bg-emerald-100 text-emerald-800' : 'bg-gray-100 text-gray-500'}">
+                  ${v.available ? '● Available' : 'On Trip'}
+                </span>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-1.5 mt-3">
+                <span class="text-[11px] font-semibold bg-gray-100 text-gray-700 px-2 py-0.5 rounded-md">📍 ${v.hub} Hub</span>
+                <span class="text-[11px] font-semibold bg-harvest-50 text-harvest-700 border border-harvest-200/70 px-2 py-0.5 rounded-md">⚖️ ${v.payloadKg.toLocaleString('en-IN')} kg (${(v.payloadKg / 1000).toFixed(2)} t)</span>
+                ${v.coldChain ? `<span class="text-[11px] font-bold bg-blue-100 text-blue-800 px-2 py-0.5 rounded-md">❄️ Cold-Chain ${v.tempRange}</span>` : ''}
+              </div>
+
+              <div class="mt-3 pt-3 border-t border-gray-100 flex items-center justify-between text-xs">
+                <div>
+                  <p class="font-semibold text-forest-900">👤 ${v.driver}</p>
+                  <p class="text-[11px] text-amber-600 font-bold">★ ${v.rating}</p>
+                </div>
+                <div class="text-right">
+                  <p class="text-base font-extrabold text-forest-900">₹${v.baseFare}<span class="text-[11px] font-medium text-gray-500"> base</span></p>
+                  <p class="text-[11px] font-semibold text-forest-700">+ ₹${v.perKm}/km</p>
+                </div>
+              </div>
+            </div>
+
+            <button onclick="openTransportModal('${v.id}')" class="mt-3.5 w-full py-2.5 rounded-xl bg-forest-800 hover:bg-forest-700 text-white text-xs font-bold shadow-sm transition">
+              Book Pickup
+            </button>
+          </article>
+        `).join('');
+            }
+
+            renderDispatchBoard();
+        }
+
+        function renderDispatchBoard() {
+            const trips = state.orders.filter(o => o.type === 'Transport');
+            const board = document.getElementById('dispatch-board');
+            if (!trips.length) {
+                board.innerHTML = `<p class="text-xs text-gray-500 py-3">No pickups scheduled yet.</p>`;
+                return;
+            }
+
+            const nextStatusMap = { 'Scheduled': 'En Route', 'Driver Assigned': 'En Route', 'En Route': 'Delivered' };
+            const statusBadge = {
+                'Scheduled': 'bg-harvest-100 text-harvest-800 border-harvest-200',
+                'Driver Assigned': 'bg-harvest-100 text-harvest-800 border-harvest-200',
+                'En Route': 'bg-blue-100 text-blue-800 border-blue-200',
+                'Delivered': 'bg-emerald-100 text-emerald-800 border-emerald-200'
+            };
+
+            board.innerHTML = trips.slice(0, 6).map(t => {
+                const nextSt = nextStatusMap[t.status];
+                return `
+          <div class="p-3 rounded-xl border border-gray-200 bg-gray-50/70 space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <p class="text-xs font-bold text-forest-900 truncate">${t.title}</p>
+                <p class="text-[11px] text-gray-600 mt-0.5">${t.party}</p>
+              </div>
+              <span class="shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full border ${statusBadge[t.status] || 'bg-gray-100 text-gray-700'}">${t.status}</span>
+            </div>
+            <div class="flex items-center justify-between pt-1">
+              <span class="text-[11px] font-mono text-gray-500">#${t.id} • ${formatINR(t.amount)}</span>
+              ${nextSt ? `
+                <button onclick="advanceTripStatus('${t.id}')" class="px-2.5 py-1 rounded-lg bg-forest-800 hover:bg-forest-700 text-white text-[10px] font-bold transition">
+                  Mark ${nextSt} →
+                </button>
+              ` : `<span class="text-[10px] font-bold text-emerald-700">✓ Completed</span>`}
+            </div>
+          </div>
+        `;
+            }).join('');
+        }
+
+        function advanceTripStatus(orderId) {
+            const trip = state.orders.find(o => o.id === orderId);
+            if (!trip) return;
+            if (trip.status === 'Scheduled' || trip.status === 'Driver Assigned') trip.status = 'En Route';
+            else if (trip.status === 'En Route') trip.status = 'Delivered';
+            saveState();
+            renderAll();
+            showToast(`Trip #${trip.id} updated to "${trip.status}"`, 'info');
+        }
+
+        /* ===========================
+           8. TRANSPORT MODAL LOGIC
+        ============================ */
+        let activeVehicle = null;
+
+        function openTransportModal(vehicleId, prefill = {}) {
+            activeVehicle = state.vehicles.find(v => v.id === vehicleId);
+            if (!activeVehicle) return;
+            document.getElementById('t-vehicle-id').value = vehicleId;
+            document.getElementById('t-modal-title').textContent = `${activeVehicle.name} (${activeVehicle.plate})`;
+            document.getElementById('t-modal-sub').textContent = `Driver: ${activeVehicle.driver} • Max Payload: ${activeVehicle.payloadKg.toLocaleString('en-IN')} kg • ₹${activeVehicle.baseFare} base + ₹${activeVehicle.perKm}/km`;
+            document.getElementById('t-pickup-district').value = prefill.pickupDistrict || activeVehicle.hub;
+            document.getElementById('t-dropoff-district').value = prefill.dropoffDistrict || activeVehicle.hub;
+            if (prefill.cargo) document.getElementById('t-cargo').value = prefill.cargo;
+            if (prefill.weight) document.getElementById('t-weight').value = prefill.weight;
+            if (prefill.facilityId) document.getElementById('t-dropoff-facility').value = prefill.facilityId;
+            document.getElementById('t-payload-note').textContent = `Vehicle max capacity: ${activeVehicle.payloadKg.toLocaleString('en-IN')} kg`;
+            document.getElementById('t-date').value = new Date().toISOString().slice(0, 10);
+            setTripType(prefill.tripType || 'Farm-to-Buyer');
+            updateTransportCalc();
+            openModal('transport-modal');
+        }
+
+        function setTripType(type) {
+            state.tripType = type;
+            const buyerBtn = document.getElementById('trip-buyer-btn');
+            const storageBtn = document.getElementById('trip-storage-btn');
+            const buyerWrap = document.getElementById('t-dropoff-buyer-wrap');
+            const storageWrap = document.getElementById('t-dropoff-storage-wrap');
+
+            if (type === 'Farm-to-Buyer') {
+                buyerBtn.className = 'py-2 rounded-lg text-xs font-bold bg-white shadow-sm text-forest-900';
+                storageBtn.className = 'py-2 rounded-lg text-xs font-bold text-gray-600';
+                buyerWrap.classList.remove('hidden');
+                storageWrap.classList.add('hidden');
+            } else {
+                storageBtn.className = 'py-2 rounded-lg text-xs font-bold bg-white shadow-sm text-forest-900';
+                buyerBtn.className = 'py-2 rounded-lg text-xs font-bold text-gray-600';
+                storageWrap.classList.remove('hidden');
+                buyerWrap.classList.add('hidden');
+            }
+            updateTransportCalc();
+        }
+
+        function updateTransportCalc() {
+            if (!activeVehicle) return;
+            const fromDist = document.getElementById('t-pickup-district').value;
+            let toDist = document.getElementById('t-dropoff-district').value;
+            let toLabel = toDist;
+
+            if (state.tripType === 'Farm-to-Cold-Storage') {
+                const facId = document.getElementById('t-dropoff-facility').value;
+                const fac = state.facilities.find(f => f.id === facId);
+                if (fac) {
+                    toDist = fac.district;
+                    toLabel = fac.name;
+                }
+            }
+
+            const km = (DISTRICT_DISTANCES[fromDist] && DISTRICT_DISTANCES[fromDist][toDist]) ? DISTRICT_DISTANCES[fromDist][toDist] : 25;
+            const baseFare = activeVehicle.baseFare;
+            const distCharge = km * activeVehicle.perKm;
+            const helpers = document.getElementById('t-helpers').checked ? 350 : 0;
+            const total = baseFare + distCharge + helpers;
+
+            document.getElementById('t-dist-route').textContent = `${fromDist} → ${toLabel}`;
+            document.getElementById('t-dist-km').textContent = `${km} km`;
+            document.getElementById('t-fare-base').textContent = formatINR(baseFare);
+            document.getElementById('t-fare-rate-label').textContent = `${km} km × ₹${activeVehicle.perKm}/km`;
+            document.getElementById('t-fare-dist').textContent = formatINR(distCharge);
+            document.getElementById('t-fare-helpers').textContent = formatINR(helpers);
+            document.getElementById('t-fare-total').textContent = formatINR(total);
+
+            const weight = Number(document.getElementById('t-weight').value) || 0;
+            const warnEl = document.getElementById('t-payload-warning');
+            if (weight > activeVehicle.payloadKg) {
+                warnEl.classList.remove('hidden');
+                document.getElementById('t-payload-warning-text').textContent = `Cargo (${weight.toLocaleString('en-IN')} kg) exceeds ${activeVehicle.name} capacity (${activeVehicle.payloadKg.toLocaleString('en-IN')} kg). Consider a larger truck or split load.`;
+            } else {
+                warnEl.classList.add('hidden');
+            }
+        }
+
+        /* ===========================
+           9. FARMER PORTAL
+        ============================ */
+        function renderFarmerPortal() {
+            document.getElementById('farmer-earnings-val').textContent = formatINR(state.farmerEarnings);
+            document.getElementById('farmer-active-lots').textContent = state.listings.length;
+            const pending = state.offers.filter(o => o.status === 'Pending');
+            document.getElementById('farmer-pending-offers').textContent = pending.length;
+
+            const list = document.getElementById('farmer-offers-list');
+            if (!state.offers.length) {
+                list.innerHTML = `<p class="text-xs text-gray-500 py-2">No incoming offers yet.</p>`;
+                return;
+            }
+
+            list.innerHTML = state.offers.map(o => `
+        <div class="p-3 rounded-xl border border-gray-200 bg-gray-50/70 space-y-2">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <p class="text-xs font-bold text-forest-900">${o.crop}</p>
+              <p class="text-[11px] text-gray-600">${o.buyer} • ${o.qtyKg} kg @ ₹${o.offerPrice}/kg</p>
+            </div>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${o.status === 'Accepted' ? 'bg-emerald-100 text-emerald-800' :
+                    o.status === 'Declined' ? 'bg-red-100 text-red-700' : 'bg-harvest-100 text-harvest-700'
+                }">${o.status}</span>
+          </div>
+          ${o.status === 'Pending' ? `
+            <div class="flex gap-2">
+              <button onclick="respondOffer('${o.id}', true)" class="flex-1 py-1.5 rounded-lg bg-forest-800 hover:bg-forest-700 text-white text-[11px] font-bold">Accept Bid</button>
+              <button onclick="respondOffer('${o.id}', false)" class="px-3 py-1.5 rounded-lg bg-white border border-gray-200 hover:bg-gray-100 text-gray-600 text-[11px] font-semibold">Decline</button>
+            </div>
+          ` : ''}
+        </div>
+      `).join('');
+        }
+
+        function respondOffer(offerId, accept) {
+            const offer = state.offers.find(o => o.id === offerId);
+            if (!offer) return;
+            offer.status = accept ? 'Accepted' : 'Declined';
+            if (accept) {
+                const total = offer.qtyKg * offer.offerPrice;
+                state.farmerEarnings += Math.round(total * 0.18);
+                state.orders.unshift({
+                    id: 'KD-' + Math.floor(1000 + Math.random() * 9000),
+                    type: 'Produce',
+                    title: `${offer.crop} — ${offer.qtyKg} kg (Accepted Bid)`,
+                    party: offer.buyer,
+                    amount: total,
+                    savings: Math.round(total * 0.18),
+                    status: 'Confirmed',
+                    date: new Date().toISOString().slice(0, 10)
+                });
+                showToast('Offer accepted! Order added to Tracker.', 'success');
+            } else {
+                showToast('Offer declined.', 'info');
+            }
+            saveState();
+            renderAll();
+        }
+
+        /* ===========================
+           10. ORDERS & BOOKINGS TRACKER
+        ============================ */
+        function filterOrders(type) {
+            state.orderFilter = type;
+            document.querySelectorAll('.order-filter-btn').forEach(btn => {
+                const active = btn.textContent.trim().startsWith(type);
+                btn.className = active
+                    ? 'order-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-forest-800 text-white'
+                    : 'order-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-gray-100 text-gray-700 hover:bg-gray-200';
+            });
+            renderOrders();
+        }
+
+        function renderOrders() {
+            const list = state.orders.filter(o => state.orderFilter === 'All' || o.type === state.orderFilter);
+            const badgeStyles = {
+                'Pending': 'bg-harvest-100 text-harvest-800 border-harvest-200',
+                'Scheduled': 'bg-harvest-100 text-harvest-800 border-harvest-200',
+                'Driver Assigned': 'bg-harvest-100 text-harvest-800 border-harvest-200',
+                'Confirmed': 'bg-emerald-100 text-emerald-800 border-emerald-200',
+                'Delivered': 'bg-emerald-100 text-emerald-800 border-emerald-200',
+                'In Transit': 'bg-blue-100 text-blue-800 border-blue-200',
+                'En Route': 'bg-blue-100 text-blue-800 border-blue-200',
+                'Stored': 'bg-indigo-100 text-indigo-800 border-indigo-200'
+            };
+
+            const container = document.getElementById('orders-list');
+            if (!list.length) {
+                container.innerHTML = `<div class="bg-white rounded-2xl p-8 text-center text-gray-500 border border-dashed border-gray-300">No orders or bookings found for this filter.</div>`;
+                return;
+            }
+
+            container.innerHTML = list.map(o => `
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-gray-200/80 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-start gap-3">
+            <div class="w-10 h-10 rounded-xl flex items-center justify-center text-lg shrink-0 ${o.type === 'Storage' ? 'bg-blue-50 text-blue-700' :
+                    o.type === 'Transport' ? 'bg-harvest-50 text-harvest-700' : 'bg-forest-50 text-forest-700'
+                }">
+              ${o.type === 'Storage' ? '❄️' : o.type === 'Transport' ? '🚚' : '📦'}
+            </div>
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-bold text-forest-900 text-sm sm:text-base">${o.title}</span>
+                <span class="text-[11px] font-mono text-gray-500 bg-gray-100 px-1.5 py-0.5 rounded">#${o.id}</span>
+              </div>
+              <p class="text-xs text-gray-600 mt-0.5">${o.party} • Date: ${o.date}</p>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between sm:justify-end gap-4 pt-2 sm:pt-0 border-t sm:border-t-0 border-gray-100">
+            <div class="text-left sm:text-right">
+              <p class="font-extrabold text-forest-900">${formatINR(o.amount)}</p>
+              ${o.savings > 0 ? `<p class="text-[11px] font-semibold text-emerald-700">Saved ${formatINR(o.savings)}</p>` : `<p class="text-[11px] text-gray-500">${o.type === 'Transport' ? 'Logistics booking' : 'Cold-chain booking'}</p>`}
+            </div>
+            <span class="px-3 py-1 rounded-full text-xs font-bold border ${badgeStyles[o.status] || 'bg-gray-100 text-gray-700'}">${o.status}</span>
+          </div>
+        </div>
+      `).join('');
+        }
+
+        /* ===========================
+           11. ORDER & STORAGE MODALS
+        ============================ */
+        let activeListing = null;
+        function openOrderModal(id, mode = 'buy') {
+            activeListing = state.listings.find(l => l.id === id);
+            if (!activeListing) return;
+            document.getElementById('m-listing-id').value = id;
+            document.getElementById('modal-crop-title').textContent = activeListing.crop;
+            document.getElementById('modal-crop-sub').textContent = `${activeListing.farmer} • ${activeListing.location} • ${activeListing.grade}`;
+            document.getElementById('m-qty').value = Math.min(200, activeListing.qtyKg);
+            document.getElementById('m-qty').max = activeListing.qtyKg;
+            document.getElementById('m-qty-max').textContent = `Max available: ${activeListing.qtyKg} kg`;
+            document.getElementById('m-price').value = activeListing.pricePerKg;
+            document.getElementById('m-mandi-ref').textContent = `Mandi rate: ₹${activeListing.mandiPricePerKg}/kg`;
+            document.getElementById('m-auto-transport').checked = false;
+            setOrderMode(mode);
+            updateOrderCalc();
+            openModal('order-modal');
+        }
+
+        function setOrderMode(mode) {
+            state.orderMode = mode;
+            const buyBtn = document.getElementById('mode-buy');
+            const offerBtn = document.getElementById('mode-offer');
+            const priceInput = document.getElementById('m-price');
+            const submitBtn = document.getElementById('m-submit-btn');
+            const transportWrap = document.getElementById('m-auto-transport-wrap');
+            if (mode === 'buy') {
+                buyBtn.className = 'py-2 rounded-lg text-xs font-bold bg-white shadow-sm text-forest-900';
+                offerBtn.className = 'py-2 rounded-lg text-xs font-bold text-gray-600';
+                priceInput.readOnly = true;
+                priceInput.classList.add('bg-gray-50');
+                priceInput.value = activeListing ? activeListing.pricePerKg : '';
+                submitBtn.textContent = 'Confirm Direct Order';
+                transportWrap.classList.remove('hidden');
+            } else {
+                offerBtn.className = 'py-2 rounded-lg text-xs font-bold bg-white shadow-sm text-forest-900';
+                buyBtn.className = 'py-2 rounded-lg text-xs font-bold text-gray-600';
+                priceInput.readOnly = false;
+                priceInput.classList.remove('bg-gray-50');
+                submitBtn.textContent = 'Submit Bulk Offer';
+                transportWrap.classList.add('hidden');
+            }
+            updateOrderCalc();
+        }
+
+        function updateOrderCalc() {
+            if (!activeListing) return;
+            const qty = Math.max(0, Number(document.getElementById('m-qty').value) || 0);
+            const price = Math.max(0, Number(document.getElementById('m-price').value) || 0);
+            const subtotal = qty * price;
+            const mandiTotal = qty * activeListing.mandiPricePerKg;
+            const savings = Math.max(0, mandiTotal - subtotal);
+            const pct = mandiTotal > 0 ? Math.round((savings / mandiTotal) * 100) : 0;
+            document.getElementById('m-subtotal').textContent = formatINR(subtotal);
+            document.getElementById('m-mandi-total').textContent = formatINR(mandiTotal);
+            document.getElementById('m-savings').textContent = `${formatINR(savings)} (${pct}%)`;
+        }
+
+        let activeFacility = null;
+        function openStorageModal(id) {
+            activeFacility = state.facilities.find(f => f.id === id);
+            if (!activeFacility) return;
+            document.getElementById('s-facility-id').value = id;
+            document.getElementById('s-modal-title').textContent = activeFacility.name;
+            document.getElementById('s-modal-sub').textContent = `📍 ${activeFacility.location} • ${activeFacility.availableMT} MT available`;
+            document.getElementById('s-mt').max = activeFacility.availableMT;
+            document.getElementById('s-mt-avail').textContent = `Available: ${activeFacility.availableMT} MT`;
+            document.getElementById('s-zone').innerHTML = activeFacility.zones.map(z => `<option value="${z}">${z}</option>`).join('');
+            updateStorageCalc();
+            openModal('storage-modal');
+        }
+
+        function updateStorageCalc() {
+            if (!activeFacility) return;
+            const mt = Math.max(0, Number(document.getElementById('s-mt').value) || 0);
+            const months = Math.max(1, Number(document.getElementById('s-months').value) || 1);
+            const total = mt * months * activeFacility.ratePerMTMonth;
+            document.getElementById('s-rate-desc').textContent = `${mt} MT × ${months} mo × ${formatINR(activeFacility.ratePerMTMonth)}`;
+            document.getElementById('s-total-cost').textContent = formatINR(total);
+        }
+
+        /* ===========================
+           12. EVENT LISTENERS
+        ============================ */
+        document.getElementById('market-search').addEventListener('input', renderMarketplace);
+        document.getElementById('market-location').addEventListener('change', renderMarketplace);
+        document.getElementById('market-sort').addEventListener('change', renderMarketplace);
+        document.getElementById('market-organic-only').addEventListener('change', renderMarketplace);
+        document.getElementById('storage-temp-filter').addEventListener('change', renderFacilities);
+        document.getElementById('transport-district-filter').addEventListener('change', renderTransport);
+        document.getElementById('transport-available-only').addEventListener('change', renderTransport);
+
+        document.getElementById('m-qty').addEventListener('input', updateOrderCalc);
+        document.getElementById('m-price').addEventListener('input', updateOrderCalc);
+        document.getElementById('s-mt').addEventListener('input', updateStorageCalc);
+        document.getElementById('s-months').addEventListener('input', updateStorageCalc);
+
+        document.getElementById('t-pickup-district').addEventListener('change', updateTransportCalc);
+        document.getElementById('t-dropoff-district').addEventListener('change', updateTransportCalc);
+        document.getElementById('t-dropoff-facility').addEventListener('change', updateTransportCalc);
+        document.getElementById('t-weight').addEventListener('input', updateTransportCalc);
+        document.getElementById('t-helpers').addEventListener('change', updateTransportCalc);
+
+        document.getElementById('f-cold-book').addEventListener('change', e => {
+            document.getElementById('f-cold-options').classList.toggle('hidden', !e.target.checked);
+        });
+
+        // Order / Offer submit
+        document.getElementById('order-form').addEventListener('submit', e => {
+            e.preventDefault();
+            if (!activeListing) return;
+            const qty = Math.min(activeListing.qtyKg, Number(document.getElementById('m-qty').value));
+            const price = Number(document.getElementById('m-price').value);
+            const buyer = document.getElementById('m-buyer').value.trim();
+            const total = qty * price;
+            const savings = Math.max(0, qty * (activeListing.mandiPricePerKg - price));
+            const scheduleNext = document.getElementById('m-auto-transport').checked;
+
+            if (state.orderMode === 'buy') {
+                activeListing.qtyKg -= qty;
+                state.orders.unshift({
+                    id: 'KD-' + Math.floor(1000 + Math.random() * 9000),
+                    type: 'Produce',
+                    title: `${activeListing.crop} — ${qty} kg`,
+                    party: `${activeListing.farmer} (${activeListing.location})`,
+                    amount: total,
+                    savings,
+                    status: 'Confirmed',
+                    date: new Date().toISOString().slice(0, 10)
+                });
+                showToast(`Order confirmed for ${qty} kg of ${activeListing.crop}!`, 'success');
+                closeModal('order-modal');
+                saveState();
+                renderAll();
+                if (scheduleNext) {
+                    const matchingVeh = state.vehicles.find(v => v.hub === activeListing.location && v.available) || state.vehicles[0];
+                    openTransportModal(matchingVeh.id, {
+                        tripType: 'Farm-to-Buyer',
+                        pickupDistrict: activeListing.location,
+                        cargo: activeListing.crop,
+                        weight: qty
+                    });
+                }
+            } else {
+                state.offers.unshift({
+                    id: 'off-' + Date.now(),
+                    buyer,
+                    crop: activeListing.crop,
+                    qtyKg: qty,
+                    offerPrice: price,
+                    status: 'Pending'
+                });
+                showToast(`Offer sent to ${activeListing.farmer} for ₹${price}/kg!`, 'amber');
+                closeModal('order-modal');
+                saveState();
+                renderAll();
+            }
+        });
+
+        // Cold-storage booking submit
+        document.getElementById('storage-form').addEventListener('submit', e => {
+            e.preventDefault();
+            if (!activeFacility) return;
+            const mt = Math.min(activeFacility.availableMT, Number(document.getElementById('s-mt').value));
+            const months = Number(document.getElementById('s-months').value);
+            const zone = document.getElementById('s-zone').value;
+            const crop = document.getElementById('s-crop').value.trim();
+            const total = mt * months * activeFacility.ratePerMTMonth;
+
+            activeFacility.availableMT -= mt;
+            state.orders.unshift({
+                id: 'CS-' + Math.floor(1000 + Math.random() * 9000),
+                type: 'Storage',
+                title: `${activeFacility.name} — ${mt} MT (${crop})`,
+                party: `Zone: ${zone} • ${months} mo`,
+                amount: total,
+                savings: 0,
+                status: 'Stored',
+                date: new Date().toISOString().slice(0, 10)
+            });
+
+            closeModal('storage-modal');
+            saveState();
+            renderAll();
+            showToast(`Reserved ${mt} MT at ${activeFacility.name}!`, 'success');
+        });
+
+        // Transport booking submit
+        document.getElementById('transport-form').addEventListener('submit', e => {
+            e.preventDefault();
+            if (!activeVehicle) return;
+            const fromDist = document.getElementById('t-pickup-district').value;
+            const village = document.getElementById('t-pickup-village').value.trim();
+            const date = document.getElementById('t-date').value;
+            const slot = document.getElementById('t-slot').value;
+            const cargo = document.getElementById('t-cargo').value.trim();
+            const weight = Number(document.getElementById('t-weight').value) || 0;
+            const helpers = document.getElementById('t-helpers').checked ? 350 : 0;
+
+            let toDist = document.getElementById('t-dropoff-district').value;
+            let dropLabel = `${document.getElementById('t-dropoff-address').value.trim()} (${toDist})`;
+            if (state.tripType === 'Farm-to-Cold-Storage') {
+                const facId = document.getElementById('t-dropoff-facility').value;
+                const fac = state.facilities.find(f => f.id === facId);
+                if (fac) {
+                    toDist = fac.district;
+                    dropLabel = fac.name;
+                }
+            }
+
+            const km = (DISTRICT_DISTANCES[fromDist] && DISTRICT_DISTANCES[fromDist][toDist]) ? DISTRICT_DISTANCES[fromDist][toDist] : 25;
+            const total = activeVehicle.baseFare + (km * activeVehicle.perKm) + helpers;
+            const bookingId = 'TR-2026-' + Math.floor(200 + Math.random() * 799);
+
+            state.orders.unshift({
+                id: bookingId,
+                type: 'Transport',
+                title: `${activeVehicle.name} — ${cargo} (${weight.toLocaleString('en-IN')} kg)`,
+                party: `${village}, ${fromDist} → ${dropLabel} • ${date} (${slot})`,
+                amount: total,
+                savings: 0,
+                status: 'Scheduled',
+                date,
+                tripType: state.tripType,
+                driver: activeVehicle.driver
+            });
+
+            closeModal('transport-modal');
+            saveState();
+            renderAll();
+            showToast(`Pickup #${bookingId} scheduled with ${activeVehicle.driver}!`, 'amber');
+        });
+
+        // Farmer publish new harvest batch
+        document.getElementById('farmer-listing-form').addEventListener('submit', e => {
+            e.preventDefault();
+            const cat = document.getElementById('f-category').value;
+            const emojiMap = { 'Spices': '🌶️', 'Grains': '🌾', 'Vegetables': '🍅', 'Fruits': '🍊', 'Cotton/Cash Crops': '☁️' };
+            const newLot = {
+                id: 'lot-' + Date.now(),
+                crop: document.getElementById('f-crop').value.trim(),
+                category: cat,
+                farmer: document.getElementById('f-farmer').value.trim(),
+                location: document.getElementById('f-location').value,
+                qtyKg: Number(document.getElementById('f-qty').value),
+                pricePerKg: Number(document.getElementById('f-price').value),
+                mandiPricePerKg: Number(document.getElementById('f-mandi-price').value),
+                harvestDate: document.getElementById('f-date').value,
+                grade: document.getElementById('f-grade').value,
+                organic: document.getElementById('f-organic').checked,
+                emoji: emojiMap[cat] || '🌿'
+            };
+            state.listings.unshift(newLot);
+
+            if (document.getElementById('f-cold-book').checked) {
+                const facId = document.getElementById('f-cold-facility').value;
+                const fac = state.facilities.find(f => f.id === facId);
+                if (fac) {
+                    const mtNeeded = Math.max(1, Math.ceil(newLot.qtyKg / 1000));
+                    fac.availableMT = Math.max(0, fac.availableMT - mtNeeded);
+                    state.orders.unshift({
+                        id: 'CS-' + Math.floor(1000 + Math.random() * 9000),
+                        type: 'Storage',
+                        title: `${fac.name} — ${mtNeeded} MT (Pre-booked)`,
+                        party: `Crop: ${newLot.crop}`,
+                        amount: mtNeeded * fac.ratePerMTMonth,
+                        savings: 0,
+                        status: 'Pending',
+                        date: new Date().toISOString().slice(0, 10)
+                    });
+                }
+            }
+
+            e.target.reset();
+            document.getElementById('f-date').value = new Date().toISOString().slice(0, 10);
+            document.getElementById('f-cold-options').classList.add('hidden');
+            state.activeTab = 'marketplace';
+            saveState();
+            renderAll();
+            showToast(`"${newLot.crop}" published to the Live Marketplace!`, 'amber');
+        });
+
+        function renderAll() {
+            applyStaticTranslations();
+            renderRoleBannerAndNav();
+            renderKPIs();
+            renderCategoryChips();
+            renderMarketplace();
+            renderFacilities();
+            renderVehicleTypeChips();
+            renderTransport();
+            renderFarmerPortal();
+            renderOrders();
+        }
+
+        document.getElementById('f-date').value = new Date().toISOString().slice(0, 10);
+        renderAll();
+    </script>
+</body>
+
+</html>
